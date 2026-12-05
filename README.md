@@ -9,12 +9,14 @@ honestly when the grounded data does not cover a question.
 ## Datasets
 
 Machine-readable datasets live under [`data/`](data/) and their ontologies under
-[`ontology/`](ontology/). They are generated from public sources by the scripts in
-[`tools/`](tools/) and are **regenerated, never hand-edited**.
+[`ontology/`](ontology/). The BLS OEWS set is generated from public sources by the scripts in
+[`tools/`](tools/); the O\*NET set is the official upstream Turtle distribution, bundled
+unmodified. Either way the files are **regenerated or re-fetched, never hand-edited**.
 
 | Dataset | Path | Source | Docs |
 | --- | --- | --- | --- |
 | BLS OEWS national wage estimates (May 2025) → OWL RDF + CSV + JSON | [`data/bls-oews/`](data/bls-oews/) | U.S. BLS OEWS; linked to O\*NET by SOC | [`data/bls-oews/README.md`](data/bls-oews/README.md) |
+| O\*NET 31.0 occupation data (MVP table subset) → OWL RDF (Turtle) | [`data/onet/`](data/onet/) | U.S. DOL/ETA O\*NET 31.0, official Turtle distribution | [`data/onet/README.md`](data/onet/README.md) |
 
 ## Attribution & licensing
 
@@ -38,7 +40,9 @@ attribution statements and the dataset provenance.
 
 Significant decisions are recorded as ADRs under [`docs/adr/`](docs/adr/).
 
-> **Note — placeholder IRI namespace.** The RDF artifacts currently mint IRIs under the
-> reserved placeholder domain `https://data.example.org/career-coach/` (RFC 2606). This
-> **must be rebased** to the project's real namespace before the MCP server serves these
-> IRIs. See [`docs/adr/0001-wage-data-as-owl-rdf.md`](docs/adr/0001-wage-data-as-owl-rdf.md).
+> **Note — IRI namespaces.** The **OEWS-derived** RDF mints IRIs under the reserved
+> placeholder domain `https://data.example.org/career-coach/` (RFC 2606), which **must be
+> rebased** to the project's real namespace before the MCP server serves them (see
+> [`docs/adr/0001-wage-data-as-owl-rdf.md`](docs/adr/0001-wage-data-as-owl-rdf.md)). The
+> **O\*NET** Turtle uses its own canonical `https://www.onetcenter.org/` IRIs and is bundled
+> unchanged (see [`docs/adr/0002-onet-dataset-scope.md`](docs/adr/0002-onet-dataset-scope.md)).

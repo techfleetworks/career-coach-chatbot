@@ -1,0 +1,124 @@
+PREFIX : <https://www.onetcenter.org/rdf/schema/onet/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+BASE <https://www.onetcenter.org/rdf/resources/onet/>
+
+<EducationCategory/05fa132a-603d-11f1-8990-005056bdd76e> a :EducationCategory ;
+  :category 1 ;
+  :categoryDescription "Less than a High School Diploma" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/7aab0c83-603d-11f1-8990-005056bdd76e> .
+<EducationCategory/05faad1a-603d-11f1-8990-005056bdd76e> a :EducationCategory ;
+  :category 2 ;
+  :categoryDescription "High School Diploma or the equivalent (such as a GED)" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/7aab0c83-603d-11f1-8990-005056bdd76e> .
+<EducationCategory/05faad44-603d-11f1-8990-005056bdd76e> a :EducationCategory ;
+  :category 3 ;
+  :categoryDescription "Post-Secondary Certificate" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/7aab0c83-603d-11f1-8990-005056bdd76e> .
+<EducationCategory/05fa12ff-603d-11f1-8990-005056bdd76e> a :EducationCategory ;
+  :category 4 ;
+  :categoryDescription "Some College Courses" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/7aab0c83-603d-11f1-8990-005056bdd76e> .
+<EducationCategory/05faad77-603d-11f1-8990-005056bdd76e> a :EducationCategory ;
+  :category 5 ;
+  :categoryDescription "Associate's Degree or other 2-year degree" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/7aab0c83-603d-11f1-8990-005056bdd76e> .
+<EducationCategory/05fa12c1-603d-11f1-8990-005056bdd76e> a :EducationCategory ;
+  :category 6 ;
+  :categoryDescription "Bachelor's Degree" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/7aab0c83-603d-11f1-8990-005056bdd76e> .
+<EducationCategory/05faade8-603d-11f1-8990-005056bdd76e> a :EducationCategory ;
+  :category 7 ;
+  :categoryDescription "Post-Baccalaureate Certificate" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/7aab0c83-603d-11f1-8990-005056bdd76e> .
+<EducationCategory/05faad9d-603d-11f1-8990-005056bdd76e> a :EducationCategory ;
+  :category 8 ;
+  :categoryDescription "Master's Degree" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/7aab0c83-603d-11f1-8990-005056bdd76e> .
+<EducationCategory/05faae12-603d-11f1-8990-005056bdd76e> a :EducationCategory ;
+  :category 9 ;
+  :categoryDescription "Post-Master's Certificate" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/7aab0c83-603d-11f1-8990-005056bdd76e> .
+<EducationCategory/05faae3c-603d-11f1-8990-005056bdd76e> a :EducationCategory ;
+  :category 10 ;
+  :categoryDescription "First Professional Degree - awarded for completion of a program that: requires at least 2 years of college work before entrance into the program, includes a total of at least 6 academic years of work to complete, and provides all remaining academic requirements to begin practice in a profession." ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/7aab0c83-603d-11f1-8990-005056bdd76e> .
+<EducationCategory/05fa10ff-603d-11f1-8990-005056bdd76e> a :EducationCategory ;
+  :category 11 ;
+  :categoryDescription "Doctoral Degree" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/7aab0c83-603d-11f1-8990-005056bdd76e> .
+<EducationCategory/05faadc2-603d-11f1-8990-005056bdd76e> a :EducationCategory ;
+  :category 12 ;
+  :categoryDescription "Post-Doctoral Training" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/7aab0c83-603d-11f1-8990-005056bdd76e> .
+<EducationCategory/763e6a06-78c3-11f1-8a7d-005056bdd76e> a :EducationCategory ;
+  :category 1 ;
+  :categoryDescription "Less than a High School Diploma" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/72423493-78c3-11f1-8a7d-005056bdd76e> .
+<EducationCategory/79e2b690-78c3-11f1-8a7d-005056bdd76e> a :EducationCategory ;
+  :category 2 ;
+  :categoryDescription "High School Diploma or the equivalent (such as a GED)" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/72423493-78c3-11f1-8a7d-005056bdd76e> .
+<EducationCategory/7e6216ff-78c3-11f1-8a7d-005056bdd76e> a :EducationCategory ;
+  :category 3 ;
+  :categoryDescription "Post-Secondary Certificate" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/72423493-78c3-11f1-8a7d-005056bdd76e> .
+<EducationCategory/81ebfbc1-78c3-11f1-8a7d-005056bdd76e> a :EducationCategory ;
+  :category 4 ;
+  :categoryDescription "Some College Courses" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/72423493-78c3-11f1-8a7d-005056bdd76e> .
+<EducationCategory/8607a08e-78c3-11f1-8a7d-005056bdd76e> a :EducationCategory ;
+  :category 5 ;
+  :categoryDescription "Associate's Degree or other 2-year degree" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/72423493-78c3-11f1-8a7d-005056bdd76e> .
+<EducationCategory/8984a299-78c3-11f1-8a7d-005056bdd76e> a :EducationCategory ;
+  :category 6 ;
+  :categoryDescription "Bachelor's Degree" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/72423493-78c3-11f1-8a7d-005056bdd76e> .
+<EducationCategory/8e4c79ee-78c3-11f1-8a7d-005056bdd76e> a :EducationCategory ;
+  :category 7 ;
+  :categoryDescription "Post-Baccalaureate Certificate" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/72423493-78c3-11f1-8a7d-005056bdd76e> .
+<EducationCategory/924e53ec-78c3-11f1-8a7d-005056bdd76e> a :EducationCategory ;
+  :category 8 ;
+  :categoryDescription "Master's Degree" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/72423493-78c3-11f1-8a7d-005056bdd76e> .
+<EducationCategory/96493c0d-78c3-11f1-8a7d-005056bdd76e> a :EducationCategory ;
+  :category 9 ;
+  :categoryDescription "Post-Master's Certificate" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/72423493-78c3-11f1-8a7d-005056bdd76e> .
+<EducationCategory/9ba7a1e3-78c3-11f1-8a7d-005056bdd76e> a :EducationCategory ;
+  :category 10 ;
+  :categoryDescription "Doctor's Degree - Professional Practice (such as a J.D. for Law or an M.D. for Medicine)" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/72423493-78c3-11f1-8a7d-005056bdd76e> .
+<EducationCategory/a0eabd30-78c3-11f1-8a7d-005056bdd76e> a :EducationCategory ;
+  :category 11 ;
+  :categoryDescription "Doctor's Degree - Research/Scholarship (such as a Ph.D.)" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/72423493-78c3-11f1-8a7d-005056bdd76e> .
+<EducationCategory/a4e71730-78c3-11f1-8a7d-005056bdd76e> a :EducationCategory ;
+  :category 12 ;
+  :categoryDescription "Post-Doctoral Training" ;
+  :refersTo <Element/55223815-1b12-11ea-8239-782bcb5df6ac> ,
+    <Scale/72423493-78c3-11f1-8a7d-005056bdd76e> .

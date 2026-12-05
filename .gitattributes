@@ -1,0 +1,7 @@
+# O*NET upstream Turtle and its readme are bundled verbatim, exactly as shipped by
+# onetcenter.org (CRLF line endings). Mark them -text so git applies NO end-of-line
+# conversion: the committed bytes stay byte-for-byte identical to the upstream O*NET 31.0
+# distribution on every platform, regardless of core.autocrlf. See
+# docs/adr/0002-onet-dataset-scope.md.
+data/onet/*.ttl -text
+data/onet/onet-31.0-readme.txt -text
