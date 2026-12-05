@@ -1,0 +1,138 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix oews: <https://data.example.org/career-coach/oews/schema#> .
+@prefix onet: <https://www.onetcenter.org/rdf/schema/onet/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://data.example.org/career-coach/oews/schema> a owl:Ontology ;
+    rdfs:label "BLS OEWS wage ontology" ;
+    dcterms:description "A small OWL ontology for U.S. BLS Occupational Employment and Wage Statistics (OEWS) wage estimates, keyed to occupations by SOC code and linked to O*NET occupations via oews:aboutOnetOccupation." ;
+    dcterms:license <https://creativecommons.org/publicdomain/mark/1.0/> ;
+    dcterms:source "U.S. Bureau of Labor Statistics, OEWS, May 2025" .
+
+oews:aboutOnetOccupation a owl:ObjectProperty ;
+    rdfs:label "about O*NET occupation" ;
+    rdfs:comment "Links a wage estimate to the O*NET occupation(s) sharing its 6-digit SOC code (OEWS SOC -> O*NET onetSOCCode first 7 chars)." ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range onet:Occupation .
+
+oews:annualMeanWage a owl:DatatypeProperty ;
+    rdfs:label "Mean annual wage (USD)" ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:decimal .
+
+oews:annualMedianWage a owl:DatatypeProperty ;
+    rdfs:label "Annual median wage (USD)" ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:decimal .
+
+oews:annualPct10 a owl:DatatypeProperty ;
+    rdfs:label "Annual 10th percentile wage (USD)" ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:decimal .
+
+oews:annualPct25 a owl:DatatypeProperty ;
+    rdfs:label "Annual 25th percentile wage (USD)" ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:decimal .
+
+oews:annualPct75 a owl:DatatypeProperty ;
+    rdfs:label "Annual 75th percentile wage (USD)" ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:decimal .
+
+oews:annualPct90 a owl:DatatypeProperty ;
+    rdfs:label "Annual 90th percentile wage (USD)" ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:decimal .
+
+oews:annualWageOnly a owl:DatatypeProperty ;
+    rdfs:label "True if OEWS releases only annual wages for this occupation." ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:boolean .
+
+oews:area a owl:DatatypeProperty ;
+    rdfs:label "Geographic area for the estimate" ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:string .
+
+oews:employmentPRSE a owl:DatatypeProperty ;
+    rdfs:label "Employment PRSE (%)" ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:decimal .
+
+oews:hourlyMeanWage a owl:DatatypeProperty ;
+    rdfs:label "Mean hourly wage (USD)" ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:decimal .
+
+oews:hourlyMedianWage a owl:DatatypeProperty ;
+    rdfs:label "Hourly median wage (USD)" ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:decimal .
+
+oews:hourlyPct10 a owl:DatatypeProperty ;
+    rdfs:label "Hourly 10th percentile wage (USD)" ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:decimal .
+
+oews:hourlyPct25 a owl:DatatypeProperty ;
+    rdfs:label "Hourly 25th percentile wage (USD)" ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:decimal .
+
+oews:hourlyPct75 a owl:DatatypeProperty ;
+    rdfs:label "Hourly 75th percentile wage (USD)" ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:decimal .
+
+oews:hourlyPct90 a owl:DatatypeProperty ;
+    rdfs:label "Hourly 90th percentile wage (USD)" ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:decimal .
+
+oews:hourlyWageOnly a owl:DatatypeProperty ;
+    rdfs:label "True if OEWS releases only hourly wages for this occupation." ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:boolean .
+
+oews:meanWagePRSE a owl:DatatypeProperty ;
+    rdfs:label "Mean wage PRSE (%)" ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:decimal .
+
+oews:occupationTitle a owl:DatatypeProperty ;
+    rdfs:label "Occupation title" ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:string .
+
+oews:release a owl:DatatypeProperty ;
+    rdfs:label "OEWS release the estimate is from" ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:string .
+
+oews:socCode a owl:DatatypeProperty ;
+    rdfs:label "SOC code (6-digit SOC or OEWS-specific code)" ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:string .
+
+oews:socGroupLevel a owl:DatatypeProperty ;
+    rdfs:label "SOC level: total, major, minor, broad, or detailed" ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:string .
+
+oews:topCodedWage a owl:DatatypeProperty ;
+    rdfs:label "True if a wage field was top-coded (>= $115.00/hr or $239,200/yr); the numeric value is suppressed." ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:boolean .
+
+oews:totalEmployment a owl:DatatypeProperty ;
+    rdfs:label "Total employment" ;
+    rdfs:domain oews:WageEstimate ;
+    rdfs:range xsd:integer .
+
+oews:WageEstimate a owl:Class ;
+    rdfs:label "Wage Estimate" ;
+    rdfs:comment "One OEWS employment-and-wage estimate for an occupation in a given area and release (here: U.S. national, cross-industry, May 2025)." .
+

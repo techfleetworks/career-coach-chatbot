@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Secrets / local env (API keys are server-side only, never committed)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Raw upstream source drops (processed datasets in data/ ARE tracked;
+# regenerate them with tools/convert_oews_to_rdf.py)
+/raw/
+/source/
