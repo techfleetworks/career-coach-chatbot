@@ -1,0 +1,894 @@
+{
+  "source": "Tech Fleet Skills & Practices Framework",
+  "license": "CC BY 4.0",
+  "sourceUrl": "https://techfleetworks.github.io/skills-and-practices-framework",
+  "companyTypes": [
+    {
+      "slug": "in-house-company",
+      "name": "In-house Company",
+      "keyDeliverables": [
+        "Business Plan",
+        "Go-To-Market Plan"
+      ],
+      "stakeholders": [
+        "End-user",
+        "Internal Teammate",
+        "Cross-functional Stakeholder",
+        "Customer"
+      ]
+    },
+    {
+      "slug": "agency",
+      "name": "Agency",
+      "keyDeliverables": [
+        "Project Hand-off",
+        "Statement of Work"
+      ],
+      "stakeholders": [
+        "Client",
+        "End-user",
+        "Internal Teammate",
+        "Cross-functional Stakeholder",
+        "Customer"
+      ]
+    },
+    {
+      "slug": "freelance-and-consulting",
+      "name": "Freelance and Consulting",
+      "keyDeliverables": [
+        "Project Hand-off",
+        "Statement of Work"
+      ],
+      "stakeholders": [
+        "Client",
+        "End-user",
+        "Customer"
+      ]
+    },
+    {
+      "slug": "startup",
+      "name": "Startup",
+      "keyDeliverables": [
+        "Pitch Deck"
+      ],
+      "stakeholders": [
+        "End-user",
+        "Internal Teammate",
+        "Cross-functional Stakeholder",
+        "Customer"
+      ]
+    }
+  ],
+  "jobIndustries": [
+    {
+      "slug": "academia",
+      "name": "Academia",
+      "transferableTechnicalSkills": [
+        "Research Facilitation",
+        "Experiment Design",
+        "Research Analysis",
+        "Data Analysis",
+        "Statistics",
+        "Executive Summaries",
+        "Presentation",
+        "Written Communication",
+        "Problem-Solving"
+      ],
+      "transferableInterpersonalSkills": [
+        "Collaboration",
+        "Critical Thinking",
+        "Time Management"
+      ],
+      "commonJobTitles": [
+        "Professor",
+        "Lecturer",
+        "Research Assistant",
+        "Teaching Assistant",
+        "Postdoctoral Researcher",
+        "Department Chair",
+        "Academic Advisor"
+      ]
+    },
+    {
+      "slug": "accounting",
+      "name": "Accounting",
+      "transferableTechnicalSkills": [
+        "Data Analysis",
+        "Statistics",
+        "Executive Summaries",
+        "Business Acumen",
+        "Logical Thinking",
+        "Written Communication",
+        "Problem-Solving"
+      ],
+      "transferableInterpersonalSkills": [
+        "Attention to Detail",
+        "Critical Thinking",
+        "Organization",
+        "Time Management",
+        "Decision-Making"
+      ],
+      "commonJobTitles": [
+        "Accountant",
+        "Auditor",
+        "Bookkeeper",
+        "Certified Public Accountant (CPA)",
+        "Controller",
+        "Tax Preparer",
+        "Accounts Payable Specialist"
+      ]
+    },
+    {
+      "slug": "agriculture",
+      "name": "Agriculture",
+      "transferableTechnicalSkills": [
+        "Data Analysis",
+        "Project Management",
+        "Process Management",
+        "Business Acumen",
+        "Problem-Solving",
+        "Systems Thinking"
+      ],
+      "transferableInterpersonalSkills": [
+        "Attention to Detail",
+        "Collaboration",
+        "Critical Thinking",
+        "Organization",
+        "Time Management",
+        "Decision-Making"
+      ],
+      "commonJobTitles": [
+        "Farmer",
+        "Farm Manager",
+        "Agronomist",
+        "Agricultural Technician",
+        "Crop Scientist",
+        "Ranch Manager"
+      ]
+    },
+    {
+      "slug": "business",
+      "name": "Business",
+      "transferableTechnicalSkills": [
+        "Executive Summaries",
+        "Building Influence",
+        "Business Acumen",
+        "Buy-in Generation",
+        "Stakeholder Management",
+        "Written Communication",
+        "Strategic Thinking"
+      ],
+      "transferableInterpersonalSkills": [
+        "Collaboration",
+        "Critical Thinking",
+        "Relationship Building",
+        "Decision-Making"
+      ],
+      "commonJobTitles": [
+        "Business Analyst",
+        "Operations Manager",
+        "Account Manager",
+        "Business Development Representative",
+        "Office Manager",
+        "Administrative Assistant"
+      ]
+    },
+    {
+      "slug": "construction",
+      "name": "Construction",
+      "transferableTechnicalSkills": [
+        "Project Management",
+        "Process Management",
+        "Stakeholder Management",
+        "Problem-Solving",
+        "Systems Thinking"
+      ],
+      "transferableInterpersonalSkills": [
+        "Negotiation",
+        "Attention to Detail",
+        "Collaboration",
+        "Critical Thinking",
+        "Organization",
+        "Time Management",
+        "Decision-Making"
+      ],
+      "commonJobTitles": [
+        "Construction Project Manager",
+        "Site Supervisor",
+        "Estimator",
+        "Foreman",
+        "Civil Engineer",
+        "General Contractor"
+      ]
+    },
+    {
+      "slug": "creative",
+      "name": "Creative",
+      "transferableTechnicalSkills": [
+        "Information Hierarchy",
+        "Typography",
+        "Graphic Design",
+        "Visual Signifiers",
+        "Icon Design",
+        "Design Thinking",
+        "Presentation"
+      ],
+      "transferableInterpersonalSkills": [
+        "Attention to Detail",
+        "Collaboration",
+        "Creativity",
+        "Critical Thinking",
+        "Time Management"
+      ],
+      "commonJobTitles": [
+        "Graphic Designer",
+        "Art Director",
+        "Illustrator",
+        "Photographer",
+        "Copywriter",
+        "Creative Director"
+      ]
+    },
+    {
+      "slug": "finance",
+      "name": "Finance",
+      "transferableTechnicalSkills": [
+        "Data Analysis",
+        "Product-Market Fit",
+        "Statistics",
+        "Executive Summaries",
+        "Business Acumen",
+        "Logical Thinking",
+        "Written Communication",
+        "Problem-Solving",
+        "Strategic Thinking"
+      ],
+      "transferableInterpersonalSkills": [
+        "Attention to Detail",
+        "Critical Thinking",
+        "Organization",
+        "Decision-Making"
+      ],
+      "commonJobTitles": [
+        "Financial Analyst",
+        "Investment Banker",
+        "Financial Advisor",
+        "Loan Officer",
+        "Portfolio Manager",
+        "Risk Analyst"
+      ]
+    },
+    {
+      "slug": "government",
+      "name": "Government",
+      "transferableTechnicalSkills": [
+        "Executive Summaries",
+        "Process Management",
+        "Stakeholder Management",
+        "Written Communication",
+        "Problem-Solving"
+      ],
+      "transferableInterpersonalSkills": [
+        "Advocacy",
+        "Collaboration",
+        "Critical Thinking",
+        "Organization",
+        "Relationship Building",
+        "Time Management",
+        "Decision-Making"
+      ],
+      "commonJobTitles": [
+        "Policy Analyst",
+        "Program Manager",
+        "Administrative Officer",
+        "Public Affairs Specialist",
+        "Budget Analyst",
+        "Case Worker"
+      ]
+    },
+    {
+      "slug": "hospitality",
+      "name": "Hospitality",
+      "transferableTechnicalSkills": [
+        "Customer Experience Strategy",
+        "Problem-Solving"
+      ],
+      "transferableInterpersonalSkills": [
+        "Attention to Detail",
+        "Collaboration",
+        "Conflict Resolution",
+        "Initiative",
+        "Organization",
+        "Relationship Building",
+        "Time Management",
+        "Verbal Communication",
+        "Teamwork",
+        "Decision-Making"
+      ],
+      "commonJobTitles": [
+        "Hotel Manager",
+        "Front Desk Agent",
+        "Event Coordinator",
+        "Concierge",
+        "Restaurant Manager",
+        "Guest Services Representative"
+      ]
+    },
+    {
+      "slug": "industrial-design",
+      "name": "Industrial Design",
+      "transferableTechnicalSkills": [
+        "Interaction Design",
+        "Design Patterns",
+        "Prototyping",
+        "Information Hierarchy",
+        "Typography",
+        "Graphic Design",
+        "Visual Signifiers",
+        "User Interface Design",
+        "Design Thinking",
+        "Making Wireframes",
+        "Problem-Solving"
+      ],
+      "transferableInterpersonalSkills": [
+        "Attention to Detail",
+        "Collaboration",
+        "Creativity",
+        "Critical Thinking"
+      ],
+      "commonJobTitles": [
+        "Industrial Designer",
+        "Product Designer",
+        "Design Engineer",
+        "CAD Designer",
+        "Prototyping Specialist"
+      ]
+    },
+    {
+      "slug": "legal",
+      "name": "Legal",
+      "transferableTechnicalSkills": [
+        "Research Analysis",
+        "Executive Summaries",
+        "Logical Thinking",
+        "Stakeholder Management",
+        "Written Communication",
+        "Problem-Solving"
+      ],
+      "transferableInterpersonalSkills": [
+        "Advocacy",
+        "Attention to Detail",
+        "Critical Thinking",
+        "Organization",
+        "Decision-Making"
+      ],
+      "commonJobTitles": [
+        "Paralegal",
+        "Attorney",
+        "Legal Assistant",
+        "Compliance Officer",
+        "Contract Specialist",
+        "Legal Secretary"
+      ]
+    },
+    {
+      "slug": "marketing",
+      "name": "Marketing",
+      "transferableTechnicalSkills": [
+        "Go-to-Market Strategy",
+        "Product-Market Fit",
+        "Presentation",
+        "Building Influence",
+        "Business Acumen",
+        "Buy-in Generation",
+        "Written Communication",
+        "Strategic Thinking"
+      ],
+      "transferableInterpersonalSkills": [
+        "Collaboration",
+        "Creativity",
+        "Critical Thinking",
+        "Relationship Building"
+      ],
+      "commonJobTitles": [
+        "Marketing Manager",
+        "Brand Manager",
+        "Content Marketer",
+        "Social Media Manager",
+        "Digital Marketing Specialist",
+        "Marketing Coordinator"
+      ]
+    },
+    {
+      "slug": "medical",
+      "name": "Medical",
+      "transferableTechnicalSkills": [
+        "Data Analysis",
+        "Problem-Solving",
+        "Systems Thinking"
+      ],
+      "transferableInterpersonalSkills": [
+        "Advocacy",
+        "Attention to Detail",
+        "Collaboration",
+        "Conflict Resolution",
+        "Critical Thinking",
+        "Organization",
+        "Relationship Building",
+        "Time Management",
+        "Decision-Making"
+      ],
+      "commonJobTitles": [
+        "Registered Nurse",
+        "Physician",
+        "Medical Assistant",
+        "Healthcare Administrator",
+        "Clinical Coordinator",
+        "Medical Technologist"
+      ]
+    },
+    {
+      "slug": "mental-health",
+      "name": "Mental Health",
+      "transferableTechnicalSkills": [
+        "Written Communication"
+      ],
+      "transferableInterpersonalSkills": [
+        "Advocacy",
+        "Attention to Detail",
+        "Delivering Feedback",
+        "Coaching",
+        "Collaboration",
+        "Conflict Resolution",
+        "Critical Thinking",
+        "Receiving Feedback",
+        "Relationship Building",
+        "Decision-Making"
+      ],
+      "commonJobTitles": [
+        "Therapist",
+        "Counselor",
+        "Social Worker",
+        "Psychologist",
+        "Case Manager",
+        "Behavioral Health Specialist"
+      ]
+    },
+    {
+      "slug": "nonprofit",
+      "name": "Nonprofit",
+      "transferableTechnicalSkills": [
+        "Building Influence",
+        "Buy-in Generation",
+        "Stakeholder Management",
+        "Written Communication"
+      ],
+      "transferableInterpersonalSkills": [
+        "Advocacy",
+        "Collaboration",
+        "Critical Thinking",
+        "Organization",
+        "Relationship Building",
+        "Time Management",
+        "Decision-Making"
+      ],
+      "commonJobTitles": [
+        "Program Coordinator",
+        "Development Director",
+        "Grant Writer",
+        "Volunteer Coordinator",
+        "Outreach Specialist",
+        "Executive Director"
+      ]
+    },
+    {
+      "slug": "primary-and-secondary-education",
+      "name": "Primary and Secondary Education",
+      "transferableTechnicalSkills": [
+        "Presentation",
+        "Written Communication"
+      ],
+      "transferableInterpersonalSkills": [
+        "Public Speaking",
+        "Attention to Detail",
+        "Delivering Feedback",
+        "Coaching",
+        "Collaboration",
+        "Conflict Resolution",
+        "Critical Thinking",
+        "Organization",
+        "Relationship Building",
+        "Time Management"
+      ],
+      "commonJobTitles": [
+        "Teacher",
+        "School Counselor",
+        "Instructional Coordinator",
+        "Principal",
+        "Teaching Assistant",
+        "Curriculum Specialist"
+      ]
+    },
+    {
+      "slug": "program-management",
+      "name": "Program Management",
+      "transferableTechnicalSkills": [
+        "Prioritization",
+        "Project Management",
+        "Process Management",
+        "Scrum Management",
+        "Working Agreements",
+        "Stakeholder Management",
+        "Strategic Thinking"
+      ],
+      "transferableInterpersonalSkills": [
+        "Meeting Facilitation",
+        "Collaboration",
+        "Critical Thinking",
+        "Organization",
+        "Time Management",
+        "Decision-Making"
+      ],
+      "commonJobTitles": [
+        "Program Manager",
+        "Project Coordinator",
+        "Operations Manager",
+        "Portfolio Manager",
+        "PMO Analyst"
+      ]
+    },
+    {
+      "slug": "project-management",
+      "name": "Project Management",
+      "transferableTechnicalSkills": [
+        "Backlog Management",
+        "Velocity Measurement",
+        "Prioritization",
+        "Project Management",
+        "Process Management",
+        "Scrum Management",
+        "Working Agreements",
+        "Stakeholder Management"
+      ],
+      "transferableInterpersonalSkills": [
+        "Negotiation",
+        "Meeting Facilitation",
+        "Collaboration",
+        "Critical Thinking",
+        "Organization",
+        "Time Management",
+        "Expectation Setting",
+        "Decision-Making"
+      ],
+      "commonJobTitles": [
+        "Project Manager",
+        "Project Coordinator",
+        "Program Manager",
+        "Scrum Master",
+        "PMO Lead"
+      ]
+    },
+    {
+      "slug": "real-estate",
+      "name": "Real Estate",
+      "transferableTechnicalSkills": [
+        "Customer Experience Strategy",
+        "Building Influence",
+        "Business Acumen",
+        "Buy-in Generation"
+      ],
+      "transferableInterpersonalSkills": [
+        "Negotiation",
+        "Advocacy",
+        "Collaboration",
+        "Critical Thinking",
+        "Organization",
+        "Relationship Building",
+        "Time Management",
+        "Decision-Making"
+      ],
+      "commonJobTitles": [
+        "Real Estate Agent",
+        "Broker",
+        "Property Manager",
+        "Leasing Consultant",
+        "Appraiser",
+        "Real Estate Analyst"
+      ]
+    },
+    {
+      "slug": "retail",
+      "name": "Retail",
+      "transferableTechnicalSkills": [
+        "Customer Experience Strategy",
+        "Data Analysis",
+        "Business Acumen"
+      ],
+      "transferableInterpersonalSkills": [
+        "Attention to Detail",
+        "Collaboration",
+        "Conflict Resolution",
+        "Initiative",
+        "Organization",
+        "Relationship Building",
+        "Time Management",
+        "Verbal Communication",
+        "Teamwork",
+        "Decision-Making"
+      ],
+      "commonJobTitles": [
+        "Store Manager",
+        "Sales Associate",
+        "Assistant Manager",
+        "Merchandiser",
+        "Buyer",
+        "Cashier"
+      ]
+    },
+    {
+      "slug": "sales",
+      "name": "Sales",
+      "transferableTechnicalSkills": [
+        "Go-to-Market Strategy",
+        "Customer Experience Strategy",
+        "Product-Market Fit",
+        "Building Influence",
+        "Business Acumen",
+        "Buy-in Generation"
+      ],
+      "transferableInterpersonalSkills": [
+        "Advocacy",
+        "Collaboration",
+        "Critical Thinking",
+        "Relationship Building",
+        "Time Management",
+        "Decision-Making"
+      ],
+      "commonJobTitles": [
+        "Sales Representative",
+        "Account Executive",
+        "Sales Manager",
+        "Business Development Representative",
+        "Inside Sales Representative"
+      ]
+    },
+    {
+      "slug": "tourism",
+      "name": "Tourism",
+      "transferableTechnicalSkills": [
+        "Customer Experience Strategy",
+        "Problem-Solving"
+      ],
+      "transferableInterpersonalSkills": [
+        "Public Speaking",
+        "Attention to Detail",
+        "Collaboration",
+        "Conflict Resolution",
+        "Organization",
+        "Relationship Building",
+        "Time Management",
+        "Verbal Communication",
+        "Teamwork",
+        "Decision-Making"
+      ],
+      "commonJobTitles": [
+        "Travel Agent",
+        "Tour Guide",
+        "Tourism Coordinator",
+        "Destination Manager",
+        "Travel Consultant"
+      ]
+    },
+    {
+      "slug": "transportation",
+      "name": "Transportation",
+      "transferableTechnicalSkills": [
+        "Data Analysis",
+        "Project Management",
+        "Process Management",
+        "Problem-Solving",
+        "Systems Thinking"
+      ],
+      "transferableInterpersonalSkills": [
+        "Attention to Detail",
+        "Collaboration",
+        "Critical Thinking",
+        "Organization",
+        "Time Management",
+        "Decision-Making"
+      ],
+      "commonJobTitles": [
+        "Logistics Coordinator",
+        "Dispatcher",
+        "Fleet Manager",
+        "Supply Chain Analyst",
+        "Operations Manager",
+        "Driver"
+      ]
+    },
+    {
+      "slug": "development",
+      "name": "Development",
+      "transferableTechnicalSkills": [
+        "Object-oriented Programming Languages",
+        "Algorithm Design",
+        "Command Line Scripting Languages",
+        "Network Architecture",
+        "Information Security",
+        "Database Architecture",
+        "Database Management",
+        "API's",
+        "Server-Side Scripting Languages",
+        "Database Queries",
+        "Web Scripting Languages",
+        "UI Specifications for Development",
+        "Responsive Design",
+        "Logical Thinking",
+        "Problem-Solving",
+        "Systems Thinking"
+      ],
+      "transferableInterpersonalSkills": [
+        "Collaboration",
+        "Critical Thinking"
+      ],
+      "commonJobTitles": [
+        "Software Developer",
+        "Software Engineer",
+        "Front-End Developer",
+        "Back-End Developer",
+        "Full Stack Developer",
+        "DevOps Engineer"
+      ]
+    },
+    {
+      "slug": "product-management",
+      "name": "Product Management",
+      "transferableTechnicalSkills": [
+        "Problem Statements",
+        "Vision Formation",
+        "Backlog Management",
+        "Requirements Management",
+        "Go-to-Market Strategy",
+        "Epic and Feature Management",
+        "Release Management",
+        "Prioritization",
+        "Product-Market Fit",
+        "Business Acumen",
+        "Stakeholder Management",
+        "Strategic Thinking"
+      ],
+      "transferableInterpersonalSkills": [
+        "Critical Thinking",
+        "Decision-Making"
+      ],
+      "commonJobTitles": [
+        "Product Manager",
+        "Associate Product Manager",
+        "Senior Product Manager",
+        "Product Owner",
+        "Group Product Manager"
+      ]
+    },
+    {
+      "slug": "user-experience-research",
+      "name": "User Experience Research",
+      "transferableTechnicalSkills": [
+        "Interviewing",
+        "Survey Design",
+        "Usability Testing",
+        "Research Facilitation",
+        "Experiment Design",
+        "Research Analysis",
+        "Affinity Mapping",
+        "Contextual Inquiries",
+        "Mental Models",
+        "Ethnography",
+        "Heuristics",
+        "Data Analysis",
+        "UX Research Method Selection",
+        "Statistics",
+        "Written Communication"
+      ],
+      "transferableInterpersonalSkills": [
+        "Attention to Detail",
+        "Collaboration",
+        "Critical Thinking"
+      ],
+      "commonJobTitles": [
+        "UX Researcher",
+        "User Researcher",
+        "Design Researcher",
+        "UX Research Lead",
+        "Research Assistant"
+      ]
+    },
+    {
+      "slug": "user-experience-design",
+      "name": "User Experience Design",
+      "transferableTechnicalSkills": [
+        "Interaction Design",
+        "Information Architecture",
+        "Gestalt Principles",
+        "Design Patterns",
+        "Prototyping",
+        "Information Hierarchy",
+        "Typography",
+        "Visual Signifiers",
+        "Design Systems Management",
+        "User Interface Design",
+        "Accessibility",
+        "Design Thinking",
+        "Making Wireframes",
+        "Responsive Design"
+      ],
+      "transferableInterpersonalSkills": [
+        "Collaboration",
+        "Creativity",
+        "Critical Thinking"
+      ],
+      "commonJobTitles": [
+        "UX Designer",
+        "UI Designer",
+        "Product Designer",
+        "Interaction Designer",
+        "Visual Designer"
+      ]
+    },
+    {
+      "slug": "film",
+      "name": "Film",
+      "transferableTechnicalSkills": [
+        "Graphic Design",
+        "Visual Signifiers",
+        "Project Management",
+        "Presentation"
+      ],
+      "transferableInterpersonalSkills": [
+        "Public Speaking",
+        "Negotiation",
+        "Attention to Detail",
+        "Collaboration",
+        "Creativity",
+        "Critical Thinking",
+        "Organization",
+        "Time Management"
+      ],
+      "commonJobTitles": [
+        "Director",
+        "Producer",
+        "Cinematographer",
+        "Film Editor",
+        "Screenwriter",
+        "Production Assistant"
+      ]
+    },
+    {
+      "slug": "theatre",
+      "name": "Theatre",
+      "transferableTechnicalSkills": [
+        "Presentation"
+      ],
+      "transferableInterpersonalSkills": [
+        "Public Speaking",
+        "Negotiation",
+        "Attention to Detail",
+        "Collaboration",
+        "Conflict Resolution",
+        "Creativity",
+        "Initiative",
+        "Organization",
+        "Time Management",
+        "Verbal Communication",
+        "Teamwork"
+      ],
+      "commonJobTitles": [
+        "Actor",
+        "Stage Manager",
+        "Director",
+        "Set Designer",
+        "Playwright",
+        "Production Manager"
+      ]
+    }
+  ]
+}

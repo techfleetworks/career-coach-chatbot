@@ -1,0 +1,112 @@
+@prefix cc: <https://data.example.org/career-coach/onet/schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix onet: <https://www.onetcenter.org/rdf/schema/onet/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://data.example.org/career-coach/onet/schema> a owl:Ontology ;
+    rdfs:label "O*NET curated career-coaching projection ontology" ;
+    dcterms:description "A compact OWL projection of the O*NET 31.0 occupation database for closed-RAG career coaching. Flattens O*NET's reified ratings to top-N salient facts (Importance for skills/knowledge/abilities/work activities; Distinctiveness Rank for work styles; Occupational Interests for RIASEC; Context for work context) and drops survey psychometrics. Occupation, Element and Task use O*NET's native IRIs so this graph joins the OEWS wage graph." ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:source "USDOL/ETA O*NET 31.0 (August 2026)" .
+
+cc:contextLevel a owl:DatatypeProperty ;
+    rdfs:label "O*NET Context value (scale CX, 1-5)" ;
+    rdfs:range xsd:decimal .
+
+cc:coreTask a owl:ObjectProperty ;
+    rdfs:label "core task" ;
+    rdfs:range onet:Task .
+
+cc:distinctiveWorkStyle a owl:ObjectProperty ;
+    rdfs:label "distinctive work style" ;
+    rdfs:domain onet:Occupation ;
+    rdfs:range cc:WorkStyleDistinctiveness .
+
+cc:distinctivenessRank a owl:DatatypeProperty ;
+    rdfs:label "O*NET Distinctiveness Rank (scale DR, 0-10)" ;
+    rdfs:range xsd:decimal .
+
+cc:element a owl:ObjectProperty ;
+    rdfs:label "O*NET element" ;
+    rdfs:range onet:Element .
+
+cc:importance a owl:DatatypeProperty ;
+    rdfs:label "O*NET Importance (scale IM, 1-5)" ;
+    rdfs:range xsd:decimal .
+
+cc:importantAbility a owl:ObjectProperty ;
+    rdfs:label "important ability" ;
+    rdfs:domain onet:Occupation ;
+    rdfs:range cc:AbilityImportance .
+
+cc:importantKnowledge a owl:ObjectProperty ;
+    rdfs:label "important knowledge" ;
+    rdfs:domain onet:Occupation ;
+    rdfs:range cc:KnowledgeImportance .
+
+cc:importantSkill a owl:ObjectProperty ;
+    rdfs:label "important skill" ;
+    rdfs:domain onet:Occupation ;
+    rdfs:range cc:SkillImportance .
+
+cc:interestLevel a owl:DatatypeProperty ;
+    rdfs:label "O*NET Occupational Interest (scale OI, 1-7)" ;
+    rdfs:range xsd:decimal .
+
+cc:jobZone a owl:DatatypeProperty ;
+    rdfs:label "O*NET Job Zone (preparation level 1-5)" ;
+    rdfs:range xsd:integer .
+
+cc:jobZoneName a owl:DatatypeProperty ;
+    rdfs:label "O*NET Job Zone label" ;
+    rdfs:range xsd:string .
+
+cc:keyWorkActivity a owl:ObjectProperty ;
+    rdfs:label "key work activity" ;
+    rdfs:domain onet:Occupation ;
+    rdfs:range cc:WorkActivityImportance .
+
+cc:occupationalInterest a owl:ObjectProperty ;
+    rdfs:label "occupational interest" ;
+    rdfs:domain onet:Occupation ;
+    rdfs:range cc:OccupationalInterest .
+
+cc:relatedOccupation a owl:ObjectProperty ;
+    rdfs:label "related occupation" ;
+    rdfs:range onet:Occupation .
+
+cc:workContextFeature a owl:ObjectProperty ;
+    rdfs:label "work context feature" ;
+    rdfs:domain onet:Occupation ;
+    rdfs:range cc:WorkContextFeature .
+
+cc:AbilityImportance a owl:Class ;
+    rdfs:label "Ability Importance" ;
+    rdfs:comment "An ability and its O*NET Importance (scale IM, 1-5)." .
+
+cc:KnowledgeImportance a owl:Class ;
+    rdfs:label "Knowledge Importance" ;
+    rdfs:comment "A knowledge area and its O*NET Importance (scale IM, 1-5)." .
+
+cc:OccupationalInterest a owl:Class ;
+    rdfs:label "Occupational Interest" ;
+    rdfs:comment "A RIASEC interest type and its O*NET Occupational Interest level (scale OI, 1-7)." .
+
+cc:SkillImportance a owl:Class ;
+    rdfs:label "Skill Importance" ;
+    rdfs:comment "A skill and its O*NET Importance (scale IM, 1-5) for an occupation." .
+
+cc:WorkActivityImportance a owl:Class ;
+    rdfs:label "Work Activity Importance" ;
+    rdfs:comment "A work activity and its O*NET Importance (scale IM, 1-5)." .
+
+cc:WorkContextFeature a owl:Class ;
+    rdfs:label "Work Context Feature" ;
+    rdfs:comment "A work-context element and its O*NET Context value (scale CX, 1-5)." .
+
+cc:WorkStyleDistinctiveness a owl:Class ;
+    rdfs:label "Work Style Distinctiveness" ;
+    rdfs:comment "A work style and its O*NET Distinctiveness Rank (scale DR, 0-10)." .
+
