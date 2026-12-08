@@ -1,9 +1,14 @@
 # ADR 0002 — Bundle the MVP table subset of O\*NET 31.0 Turtle as raw repo data
 
-- Status: Accepted
+- Status: **Superseded by [ADR-0003](0003-onet-spf-curated-projections.md)** (2026-12-08).
+  The raw table bundle was replaced by a curated, flattened O\*NET projection; the raw
+  `.ttl` tables described below have been removed from the repo. This ADR is retained for
+  history. The reasoning below (GitHub size limits, table-vs-row scope) still documents why
+  the raw approach was tried.
 - Date: 2026-12-05
 - Deciders: Morgan Denner (project owner)
-- Related: [ADR-0001](0001-wage-data-as-owl-rdf.md) (serve the grounded graph via MCP)
+- Related: [ADR-0001](0001-wage-data-as-owl-rdf.md) (serve the grounded graph via MCP),
+  [ADR-0003](0003-onet-spf-curated-projections.md) (the superseding decision)
 
 ## Context
 

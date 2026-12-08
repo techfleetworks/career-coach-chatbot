@@ -1,0 +1,57 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix spf: <https://data.example.org/career-coach/spf/schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://data.example.org/career-coach/spf/schema> a owl:Ontology ;
+    rdfs:label "Tech Fleet SPF (Company Type + Job Industry) ontology" ;
+    dcterms:description "A small OWL ontology for the Tech Fleet Skills & Practices Framework Company Type and Job Industry dimensions, used to ground career-coaching guidance." ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:source "Tech Fleet Skills & Practices Framework" .
+
+spf:commonJobTitle a owl:DatatypeProperty ;
+    rdfs:label "common job title" ;
+    rdfs:domain spf:JobIndustry ;
+    rdfs:range xsd:string .
+
+spf:keyDeliverable a owl:ObjectProperty ;
+    rdfs:label "key deliverable" ;
+    rdfs:domain spf:CompanyType ;
+    rdfs:range spf:Deliverable .
+
+spf:stakeholder a owl:ObjectProperty ;
+    rdfs:label "stakeholder" ;
+    rdfs:domain spf:CompanyType ;
+    rdfs:range spf:Stakeholder .
+
+spf:transferableInterpersonalSkill a owl:ObjectProperty ;
+    rdfs:label "transferable interpersonal skill" ;
+    rdfs:domain spf:JobIndustry ;
+    rdfs:range spf:TransferableSkill .
+
+spf:transferableTechnicalSkill a owl:ObjectProperty ;
+    rdfs:label "transferable technical skill" ;
+    rdfs:domain spf:JobIndustry ;
+    rdfs:range spf:TransferableSkill .
+
+spf:Deliverable a owl:Class ;
+    rdfs:label "Deliverable" ;
+    rdfs:comment "A key project deliverable produced in a company-type environment." .
+
+spf:Stakeholder a owl:Class ;
+    rdfs:label "Stakeholder" ;
+    rdfs:comment "A stakeholder served in a company-type environment." .
+
+spf:CompanyType a owl:Class ;
+    rdfs:label "Company Type" ;
+    rdfs:comment "A work environment type (In-house, Agency, Freelance/Consulting, Startup)." .
+
+spf:TransferableSkill a owl:Class ;
+    rdfs:label "Transferable Skill" ;
+    rdfs:comment "A skill transferable from a job industry into tech work." .
+
+spf:JobIndustry a owl:Class ;
+    rdfs:label "Job Industry" ;
+    rdfs:comment "A prior industry a person may be transitioning from." .
+

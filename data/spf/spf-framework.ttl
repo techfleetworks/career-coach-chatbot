@@ -1,0 +1,959 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix spf: <https://data.example.org/career-coach/spf/schema#> .
+
+<https://data.example.org/career-coach/spf/id/company-type/agency> a spf:CompanyType ;
+    rdfs:label "Agency" ;
+    spf:keyDeliverable <https://data.example.org/career-coach/spf/id/deliverable/project-hand-off>,
+        <https://data.example.org/career-coach/spf/id/deliverable/statement-of-work> ;
+    spf:stakeholder <https://data.example.org/career-coach/spf/id/stakeholder/client>,
+        <https://data.example.org/career-coach/spf/id/stakeholder/cross-functional-stakeholder>,
+        <https://data.example.org/career-coach/spf/id/stakeholder/customer>,
+        <https://data.example.org/career-coach/spf/id/stakeholder/end-user>,
+        <https://data.example.org/career-coach/spf/id/stakeholder/internal-teammate> .
+
+<https://data.example.org/career-coach/spf/id/company-type/freelance-and-consulting> a spf:CompanyType ;
+    rdfs:label "Freelance and Consulting" ;
+    spf:keyDeliverable <https://data.example.org/career-coach/spf/id/deliverable/project-hand-off>,
+        <https://data.example.org/career-coach/spf/id/deliverable/statement-of-work> ;
+    spf:stakeholder <https://data.example.org/career-coach/spf/id/stakeholder/client>,
+        <https://data.example.org/career-coach/spf/id/stakeholder/customer>,
+        <https://data.example.org/career-coach/spf/id/stakeholder/end-user> .
+
+<https://data.example.org/career-coach/spf/id/company-type/in-house-company> a spf:CompanyType ;
+    rdfs:label "In-house Company" ;
+    spf:keyDeliverable <https://data.example.org/career-coach/spf/id/deliverable/business-plan>,
+        <https://data.example.org/career-coach/spf/id/deliverable/go-to-market-plan> ;
+    spf:stakeholder <https://data.example.org/career-coach/spf/id/stakeholder/cross-functional-stakeholder>,
+        <https://data.example.org/career-coach/spf/id/stakeholder/customer>,
+        <https://data.example.org/career-coach/spf/id/stakeholder/end-user>,
+        <https://data.example.org/career-coach/spf/id/stakeholder/internal-teammate> .
+
+<https://data.example.org/career-coach/spf/id/company-type/startup> a spf:CompanyType ;
+    rdfs:label "Startup" ;
+    spf:keyDeliverable <https://data.example.org/career-coach/spf/id/deliverable/pitch-deck> ;
+    spf:stakeholder <https://data.example.org/career-coach/spf/id/stakeholder/cross-functional-stakeholder>,
+        <https://data.example.org/career-coach/spf/id/stakeholder/customer>,
+        <https://data.example.org/career-coach/spf/id/stakeholder/end-user>,
+        <https://data.example.org/career-coach/spf/id/stakeholder/internal-teammate> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/academia> a spf:JobIndustry ;
+    rdfs:label "Academia" ;
+    spf:commonJobTitle "Academic Advisor",
+        "Department Chair",
+        "Lecturer",
+        "Postdoctoral Researcher",
+        "Professor",
+        "Research Assistant",
+        "Teaching Assistant" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/time-management> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/data-analysis>,
+        <https://data.example.org/career-coach/spf/id/skill/executive-summaries>,
+        <https://data.example.org/career-coach/spf/id/skill/experiment-design>,
+        <https://data.example.org/career-coach/spf/id/skill/presentation>,
+        <https://data.example.org/career-coach/spf/id/skill/problem-solving>,
+        <https://data.example.org/career-coach/spf/id/skill/research-analysis>,
+        <https://data.example.org/career-coach/spf/id/skill/research-facilitation>,
+        <https://data.example.org/career-coach/spf/id/skill/statistics>,
+        <https://data.example.org/career-coach/spf/id/skill/written-communication> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/accounting> a spf:JobIndustry ;
+    rdfs:label "Accounting" ;
+    spf:commonJobTitle "Accountant",
+        "Accounts Payable Specialist",
+        "Auditor",
+        "Bookkeeper",
+        "Certified Public Accountant (CPA)",
+        "Controller",
+        "Tax Preparer" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/attention-to-detail>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/decision-making>,
+        <https://data.example.org/career-coach/spf/id/skill/organization>,
+        <https://data.example.org/career-coach/spf/id/skill/time-management> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/business-acumen>,
+        <https://data.example.org/career-coach/spf/id/skill/data-analysis>,
+        <https://data.example.org/career-coach/spf/id/skill/executive-summaries>,
+        <https://data.example.org/career-coach/spf/id/skill/logical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/problem-solving>,
+        <https://data.example.org/career-coach/spf/id/skill/statistics>,
+        <https://data.example.org/career-coach/spf/id/skill/written-communication> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/agriculture> a spf:JobIndustry ;
+    rdfs:label "Agriculture" ;
+    spf:commonJobTitle "Agricultural Technician",
+        "Agronomist",
+        "Crop Scientist",
+        "Farm Manager",
+        "Farmer",
+        "Ranch Manager" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/attention-to-detail>,
+        <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/decision-making>,
+        <https://data.example.org/career-coach/spf/id/skill/organization>,
+        <https://data.example.org/career-coach/spf/id/skill/time-management> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/business-acumen>,
+        <https://data.example.org/career-coach/spf/id/skill/data-analysis>,
+        <https://data.example.org/career-coach/spf/id/skill/problem-solving>,
+        <https://data.example.org/career-coach/spf/id/skill/process-management>,
+        <https://data.example.org/career-coach/spf/id/skill/project-management>,
+        <https://data.example.org/career-coach/spf/id/skill/systems-thinking> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/business> a spf:JobIndustry ;
+    rdfs:label "Business" ;
+    spf:commonJobTitle "Account Manager",
+        "Administrative Assistant",
+        "Business Analyst",
+        "Business Development Representative",
+        "Office Manager",
+        "Operations Manager" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/decision-making>,
+        <https://data.example.org/career-coach/spf/id/skill/relationship-building> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/building-influence>,
+        <https://data.example.org/career-coach/spf/id/skill/business-acumen>,
+        <https://data.example.org/career-coach/spf/id/skill/buy-in-generation>,
+        <https://data.example.org/career-coach/spf/id/skill/executive-summaries>,
+        <https://data.example.org/career-coach/spf/id/skill/stakeholder-management>,
+        <https://data.example.org/career-coach/spf/id/skill/strategic-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/written-communication> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/construction> a spf:JobIndustry ;
+    rdfs:label "Construction" ;
+    spf:commonJobTitle "Civil Engineer",
+        "Construction Project Manager",
+        "Estimator",
+        "Foreman",
+        "General Contractor",
+        "Site Supervisor" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/attention-to-detail>,
+        <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/decision-making>,
+        <https://data.example.org/career-coach/spf/id/skill/negotiation>,
+        <https://data.example.org/career-coach/spf/id/skill/organization>,
+        <https://data.example.org/career-coach/spf/id/skill/time-management> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/problem-solving>,
+        <https://data.example.org/career-coach/spf/id/skill/process-management>,
+        <https://data.example.org/career-coach/spf/id/skill/project-management>,
+        <https://data.example.org/career-coach/spf/id/skill/stakeholder-management>,
+        <https://data.example.org/career-coach/spf/id/skill/systems-thinking> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/creative> a spf:JobIndustry ;
+    rdfs:label "Creative" ;
+    spf:commonJobTitle "Art Director",
+        "Copywriter",
+        "Creative Director",
+        "Graphic Designer",
+        "Illustrator",
+        "Photographer" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/attention-to-detail>,
+        <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/creativity>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/time-management> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/design-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/graphic-design>,
+        <https://data.example.org/career-coach/spf/id/skill/icon-design>,
+        <https://data.example.org/career-coach/spf/id/skill/information-hierarchy>,
+        <https://data.example.org/career-coach/spf/id/skill/presentation>,
+        <https://data.example.org/career-coach/spf/id/skill/typography>,
+        <https://data.example.org/career-coach/spf/id/skill/visual-signifiers> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/development> a spf:JobIndustry ;
+    rdfs:label "Development" ;
+    spf:commonJobTitle "Back-End Developer",
+        "DevOps Engineer",
+        "Front-End Developer",
+        "Full Stack Developer",
+        "Software Developer",
+        "Software Engineer" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/algorithm-design>,
+        <https://data.example.org/career-coach/spf/id/skill/apis>,
+        <https://data.example.org/career-coach/spf/id/skill/command-line-scripting-languages>,
+        <https://data.example.org/career-coach/spf/id/skill/database-architecture>,
+        <https://data.example.org/career-coach/spf/id/skill/database-management>,
+        <https://data.example.org/career-coach/spf/id/skill/database-queries>,
+        <https://data.example.org/career-coach/spf/id/skill/information-security>,
+        <https://data.example.org/career-coach/spf/id/skill/logical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/network-architecture>,
+        <https://data.example.org/career-coach/spf/id/skill/object-oriented-programming-languages>,
+        <https://data.example.org/career-coach/spf/id/skill/problem-solving>,
+        <https://data.example.org/career-coach/spf/id/skill/responsive-design>,
+        <https://data.example.org/career-coach/spf/id/skill/server-side-scripting-languages>,
+        <https://data.example.org/career-coach/spf/id/skill/systems-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/ui-specifications-for-development>,
+        <https://data.example.org/career-coach/spf/id/skill/web-scripting-languages> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/film> a spf:JobIndustry ;
+    rdfs:label "Film" ;
+    spf:commonJobTitle "Cinematographer",
+        "Director",
+        "Film Editor",
+        "Producer",
+        "Production Assistant",
+        "Screenwriter" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/attention-to-detail>,
+        <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/creativity>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/negotiation>,
+        <https://data.example.org/career-coach/spf/id/skill/organization>,
+        <https://data.example.org/career-coach/spf/id/skill/public-speaking>,
+        <https://data.example.org/career-coach/spf/id/skill/time-management> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/graphic-design>,
+        <https://data.example.org/career-coach/spf/id/skill/presentation>,
+        <https://data.example.org/career-coach/spf/id/skill/project-management>,
+        <https://data.example.org/career-coach/spf/id/skill/visual-signifiers> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/finance> a spf:JobIndustry ;
+    rdfs:label "Finance" ;
+    spf:commonJobTitle "Financial Advisor",
+        "Financial Analyst",
+        "Investment Banker",
+        "Loan Officer",
+        "Portfolio Manager",
+        "Risk Analyst" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/attention-to-detail>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/decision-making>,
+        <https://data.example.org/career-coach/spf/id/skill/organization> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/business-acumen>,
+        <https://data.example.org/career-coach/spf/id/skill/data-analysis>,
+        <https://data.example.org/career-coach/spf/id/skill/executive-summaries>,
+        <https://data.example.org/career-coach/spf/id/skill/logical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/problem-solving>,
+        <https://data.example.org/career-coach/spf/id/skill/product-market-fit>,
+        <https://data.example.org/career-coach/spf/id/skill/statistics>,
+        <https://data.example.org/career-coach/spf/id/skill/strategic-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/written-communication> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/government> a spf:JobIndustry ;
+    rdfs:label "Government" ;
+    spf:commonJobTitle "Administrative Officer",
+        "Budget Analyst",
+        "Case Worker",
+        "Policy Analyst",
+        "Program Manager",
+        "Public Affairs Specialist" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/advocacy>,
+        <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/decision-making>,
+        <https://data.example.org/career-coach/spf/id/skill/organization>,
+        <https://data.example.org/career-coach/spf/id/skill/relationship-building>,
+        <https://data.example.org/career-coach/spf/id/skill/time-management> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/executive-summaries>,
+        <https://data.example.org/career-coach/spf/id/skill/problem-solving>,
+        <https://data.example.org/career-coach/spf/id/skill/process-management>,
+        <https://data.example.org/career-coach/spf/id/skill/stakeholder-management>,
+        <https://data.example.org/career-coach/spf/id/skill/written-communication> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/hospitality> a spf:JobIndustry ;
+    rdfs:label "Hospitality" ;
+    spf:commonJobTitle "Concierge",
+        "Event Coordinator",
+        "Front Desk Agent",
+        "Guest Services Representative",
+        "Hotel Manager",
+        "Restaurant Manager" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/attention-to-detail>,
+        <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/conflict-resolution>,
+        <https://data.example.org/career-coach/spf/id/skill/decision-making>,
+        <https://data.example.org/career-coach/spf/id/skill/initiative>,
+        <https://data.example.org/career-coach/spf/id/skill/organization>,
+        <https://data.example.org/career-coach/spf/id/skill/relationship-building>,
+        <https://data.example.org/career-coach/spf/id/skill/teamwork>,
+        <https://data.example.org/career-coach/spf/id/skill/time-management>,
+        <https://data.example.org/career-coach/spf/id/skill/verbal-communication> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/customer-experience-strategy>,
+        <https://data.example.org/career-coach/spf/id/skill/problem-solving> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/industrial-design> a spf:JobIndustry ;
+    rdfs:label "Industrial Design" ;
+    spf:commonJobTitle "CAD Designer",
+        "Design Engineer",
+        "Industrial Designer",
+        "Product Designer",
+        "Prototyping Specialist" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/attention-to-detail>,
+        <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/creativity>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/design-patterns>,
+        <https://data.example.org/career-coach/spf/id/skill/design-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/graphic-design>,
+        <https://data.example.org/career-coach/spf/id/skill/information-hierarchy>,
+        <https://data.example.org/career-coach/spf/id/skill/interaction-design>,
+        <https://data.example.org/career-coach/spf/id/skill/making-wireframes>,
+        <https://data.example.org/career-coach/spf/id/skill/problem-solving>,
+        <https://data.example.org/career-coach/spf/id/skill/prototyping>,
+        <https://data.example.org/career-coach/spf/id/skill/typography>,
+        <https://data.example.org/career-coach/spf/id/skill/user-interface-design>,
+        <https://data.example.org/career-coach/spf/id/skill/visual-signifiers> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/legal> a spf:JobIndustry ;
+    rdfs:label "Legal" ;
+    spf:commonJobTitle "Attorney",
+        "Compliance Officer",
+        "Contract Specialist",
+        "Legal Assistant",
+        "Legal Secretary",
+        "Paralegal" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/advocacy>,
+        <https://data.example.org/career-coach/spf/id/skill/attention-to-detail>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/decision-making>,
+        <https://data.example.org/career-coach/spf/id/skill/organization> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/executive-summaries>,
+        <https://data.example.org/career-coach/spf/id/skill/logical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/problem-solving>,
+        <https://data.example.org/career-coach/spf/id/skill/research-analysis>,
+        <https://data.example.org/career-coach/spf/id/skill/stakeholder-management>,
+        <https://data.example.org/career-coach/spf/id/skill/written-communication> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/marketing> a spf:JobIndustry ;
+    rdfs:label "Marketing" ;
+    spf:commonJobTitle "Brand Manager",
+        "Content Marketer",
+        "Digital Marketing Specialist",
+        "Marketing Coordinator",
+        "Marketing Manager",
+        "Social Media Manager" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/creativity>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/relationship-building> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/building-influence>,
+        <https://data.example.org/career-coach/spf/id/skill/business-acumen>,
+        <https://data.example.org/career-coach/spf/id/skill/buy-in-generation>,
+        <https://data.example.org/career-coach/spf/id/skill/go-to-market-strategy>,
+        <https://data.example.org/career-coach/spf/id/skill/presentation>,
+        <https://data.example.org/career-coach/spf/id/skill/product-market-fit>,
+        <https://data.example.org/career-coach/spf/id/skill/strategic-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/written-communication> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/medical> a spf:JobIndustry ;
+    rdfs:label "Medical" ;
+    spf:commonJobTitle "Clinical Coordinator",
+        "Healthcare Administrator",
+        "Medical Assistant",
+        "Medical Technologist",
+        "Physician",
+        "Registered Nurse" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/advocacy>,
+        <https://data.example.org/career-coach/spf/id/skill/attention-to-detail>,
+        <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/conflict-resolution>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/decision-making>,
+        <https://data.example.org/career-coach/spf/id/skill/organization>,
+        <https://data.example.org/career-coach/spf/id/skill/relationship-building>,
+        <https://data.example.org/career-coach/spf/id/skill/time-management> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/data-analysis>,
+        <https://data.example.org/career-coach/spf/id/skill/problem-solving>,
+        <https://data.example.org/career-coach/spf/id/skill/systems-thinking> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/mental-health> a spf:JobIndustry ;
+    rdfs:label "Mental Health" ;
+    spf:commonJobTitle "Behavioral Health Specialist",
+        "Case Manager",
+        "Counselor",
+        "Psychologist",
+        "Social Worker",
+        "Therapist" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/advocacy>,
+        <https://data.example.org/career-coach/spf/id/skill/attention-to-detail>,
+        <https://data.example.org/career-coach/spf/id/skill/coaching>,
+        <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/conflict-resolution>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/decision-making>,
+        <https://data.example.org/career-coach/spf/id/skill/delivering-feedback>,
+        <https://data.example.org/career-coach/spf/id/skill/receiving-feedback>,
+        <https://data.example.org/career-coach/spf/id/skill/relationship-building> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/written-communication> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/nonprofit> a spf:JobIndustry ;
+    rdfs:label "Nonprofit" ;
+    spf:commonJobTitle "Development Director",
+        "Executive Director",
+        "Grant Writer",
+        "Outreach Specialist",
+        "Program Coordinator",
+        "Volunteer Coordinator" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/advocacy>,
+        <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/decision-making>,
+        <https://data.example.org/career-coach/spf/id/skill/organization>,
+        <https://data.example.org/career-coach/spf/id/skill/relationship-building>,
+        <https://data.example.org/career-coach/spf/id/skill/time-management> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/building-influence>,
+        <https://data.example.org/career-coach/spf/id/skill/buy-in-generation>,
+        <https://data.example.org/career-coach/spf/id/skill/stakeholder-management>,
+        <https://data.example.org/career-coach/spf/id/skill/written-communication> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/primary-and-secondary-education> a spf:JobIndustry ;
+    rdfs:label "Primary and Secondary Education" ;
+    spf:commonJobTitle "Curriculum Specialist",
+        "Instructional Coordinator",
+        "Principal",
+        "School Counselor",
+        "Teacher",
+        "Teaching Assistant" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/attention-to-detail>,
+        <https://data.example.org/career-coach/spf/id/skill/coaching>,
+        <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/conflict-resolution>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/delivering-feedback>,
+        <https://data.example.org/career-coach/spf/id/skill/organization>,
+        <https://data.example.org/career-coach/spf/id/skill/public-speaking>,
+        <https://data.example.org/career-coach/spf/id/skill/relationship-building>,
+        <https://data.example.org/career-coach/spf/id/skill/time-management> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/presentation>,
+        <https://data.example.org/career-coach/spf/id/skill/written-communication> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/product-management> a spf:JobIndustry ;
+    rdfs:label "Product Management" ;
+    spf:commonJobTitle "Associate Product Manager",
+        "Group Product Manager",
+        "Product Manager",
+        "Product Owner",
+        "Senior Product Manager" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/decision-making> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/backlog-management>,
+        <https://data.example.org/career-coach/spf/id/skill/business-acumen>,
+        <https://data.example.org/career-coach/spf/id/skill/epic-and-feature-management>,
+        <https://data.example.org/career-coach/spf/id/skill/go-to-market-strategy>,
+        <https://data.example.org/career-coach/spf/id/skill/prioritization>,
+        <https://data.example.org/career-coach/spf/id/skill/problem-statements>,
+        <https://data.example.org/career-coach/spf/id/skill/product-market-fit>,
+        <https://data.example.org/career-coach/spf/id/skill/release-management>,
+        <https://data.example.org/career-coach/spf/id/skill/requirements-management>,
+        <https://data.example.org/career-coach/spf/id/skill/stakeholder-management>,
+        <https://data.example.org/career-coach/spf/id/skill/strategic-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/vision-formation> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/program-management> a spf:JobIndustry ;
+    rdfs:label "Program Management" ;
+    spf:commonJobTitle "Operations Manager",
+        "PMO Analyst",
+        "Portfolio Manager",
+        "Program Manager",
+        "Project Coordinator" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/decision-making>,
+        <https://data.example.org/career-coach/spf/id/skill/meeting-facilitation>,
+        <https://data.example.org/career-coach/spf/id/skill/organization>,
+        <https://data.example.org/career-coach/spf/id/skill/time-management> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/prioritization>,
+        <https://data.example.org/career-coach/spf/id/skill/process-management>,
+        <https://data.example.org/career-coach/spf/id/skill/project-management>,
+        <https://data.example.org/career-coach/spf/id/skill/scrum-management>,
+        <https://data.example.org/career-coach/spf/id/skill/stakeholder-management>,
+        <https://data.example.org/career-coach/spf/id/skill/strategic-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/working-agreements> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/project-management> a spf:JobIndustry ;
+    rdfs:label "Project Management" ;
+    spf:commonJobTitle "PMO Lead",
+        "Program Manager",
+        "Project Coordinator",
+        "Project Manager",
+        "Scrum Master" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/decision-making>,
+        <https://data.example.org/career-coach/spf/id/skill/expectation-setting>,
+        <https://data.example.org/career-coach/spf/id/skill/meeting-facilitation>,
+        <https://data.example.org/career-coach/spf/id/skill/negotiation>,
+        <https://data.example.org/career-coach/spf/id/skill/organization>,
+        <https://data.example.org/career-coach/spf/id/skill/time-management> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/backlog-management>,
+        <https://data.example.org/career-coach/spf/id/skill/prioritization>,
+        <https://data.example.org/career-coach/spf/id/skill/process-management>,
+        <https://data.example.org/career-coach/spf/id/skill/project-management>,
+        <https://data.example.org/career-coach/spf/id/skill/scrum-management>,
+        <https://data.example.org/career-coach/spf/id/skill/stakeholder-management>,
+        <https://data.example.org/career-coach/spf/id/skill/velocity-measurement>,
+        <https://data.example.org/career-coach/spf/id/skill/working-agreements> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/real-estate> a spf:JobIndustry ;
+    rdfs:label "Real Estate" ;
+    spf:commonJobTitle "Appraiser",
+        "Broker",
+        "Leasing Consultant",
+        "Property Manager",
+        "Real Estate Agent",
+        "Real Estate Analyst" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/advocacy>,
+        <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/decision-making>,
+        <https://data.example.org/career-coach/spf/id/skill/negotiation>,
+        <https://data.example.org/career-coach/spf/id/skill/organization>,
+        <https://data.example.org/career-coach/spf/id/skill/relationship-building>,
+        <https://data.example.org/career-coach/spf/id/skill/time-management> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/building-influence>,
+        <https://data.example.org/career-coach/spf/id/skill/business-acumen>,
+        <https://data.example.org/career-coach/spf/id/skill/buy-in-generation>,
+        <https://data.example.org/career-coach/spf/id/skill/customer-experience-strategy> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/retail> a spf:JobIndustry ;
+    rdfs:label "Retail" ;
+    spf:commonJobTitle "Assistant Manager",
+        "Buyer",
+        "Cashier",
+        "Merchandiser",
+        "Sales Associate",
+        "Store Manager" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/attention-to-detail>,
+        <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/conflict-resolution>,
+        <https://data.example.org/career-coach/spf/id/skill/decision-making>,
+        <https://data.example.org/career-coach/spf/id/skill/initiative>,
+        <https://data.example.org/career-coach/spf/id/skill/organization>,
+        <https://data.example.org/career-coach/spf/id/skill/relationship-building>,
+        <https://data.example.org/career-coach/spf/id/skill/teamwork>,
+        <https://data.example.org/career-coach/spf/id/skill/time-management>,
+        <https://data.example.org/career-coach/spf/id/skill/verbal-communication> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/business-acumen>,
+        <https://data.example.org/career-coach/spf/id/skill/customer-experience-strategy>,
+        <https://data.example.org/career-coach/spf/id/skill/data-analysis> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/sales> a spf:JobIndustry ;
+    rdfs:label "Sales" ;
+    spf:commonJobTitle "Account Executive",
+        "Business Development Representative",
+        "Inside Sales Representative",
+        "Sales Manager",
+        "Sales Representative" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/advocacy>,
+        <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/decision-making>,
+        <https://data.example.org/career-coach/spf/id/skill/relationship-building>,
+        <https://data.example.org/career-coach/spf/id/skill/time-management> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/building-influence>,
+        <https://data.example.org/career-coach/spf/id/skill/business-acumen>,
+        <https://data.example.org/career-coach/spf/id/skill/buy-in-generation>,
+        <https://data.example.org/career-coach/spf/id/skill/customer-experience-strategy>,
+        <https://data.example.org/career-coach/spf/id/skill/go-to-market-strategy>,
+        <https://data.example.org/career-coach/spf/id/skill/product-market-fit> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/theatre> a spf:JobIndustry ;
+    rdfs:label "Theatre" ;
+    spf:commonJobTitle "Actor",
+        "Director",
+        "Playwright",
+        "Production Manager",
+        "Set Designer",
+        "Stage Manager" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/attention-to-detail>,
+        <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/conflict-resolution>,
+        <https://data.example.org/career-coach/spf/id/skill/creativity>,
+        <https://data.example.org/career-coach/spf/id/skill/initiative>,
+        <https://data.example.org/career-coach/spf/id/skill/negotiation>,
+        <https://data.example.org/career-coach/spf/id/skill/organization>,
+        <https://data.example.org/career-coach/spf/id/skill/public-speaking>,
+        <https://data.example.org/career-coach/spf/id/skill/teamwork>,
+        <https://data.example.org/career-coach/spf/id/skill/time-management>,
+        <https://data.example.org/career-coach/spf/id/skill/verbal-communication> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/presentation> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/tourism> a spf:JobIndustry ;
+    rdfs:label "Tourism" ;
+    spf:commonJobTitle "Destination Manager",
+        "Tour Guide",
+        "Tourism Coordinator",
+        "Travel Agent",
+        "Travel Consultant" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/attention-to-detail>,
+        <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/conflict-resolution>,
+        <https://data.example.org/career-coach/spf/id/skill/decision-making>,
+        <https://data.example.org/career-coach/spf/id/skill/organization>,
+        <https://data.example.org/career-coach/spf/id/skill/public-speaking>,
+        <https://data.example.org/career-coach/spf/id/skill/relationship-building>,
+        <https://data.example.org/career-coach/spf/id/skill/teamwork>,
+        <https://data.example.org/career-coach/spf/id/skill/time-management>,
+        <https://data.example.org/career-coach/spf/id/skill/verbal-communication> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/customer-experience-strategy>,
+        <https://data.example.org/career-coach/spf/id/skill/problem-solving> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/transportation> a spf:JobIndustry ;
+    rdfs:label "Transportation" ;
+    spf:commonJobTitle "Dispatcher",
+        "Driver",
+        "Fleet Manager",
+        "Logistics Coordinator",
+        "Operations Manager",
+        "Supply Chain Analyst" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/attention-to-detail>,
+        <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/decision-making>,
+        <https://data.example.org/career-coach/spf/id/skill/organization>,
+        <https://data.example.org/career-coach/spf/id/skill/time-management> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/data-analysis>,
+        <https://data.example.org/career-coach/spf/id/skill/problem-solving>,
+        <https://data.example.org/career-coach/spf/id/skill/process-management>,
+        <https://data.example.org/career-coach/spf/id/skill/project-management>,
+        <https://data.example.org/career-coach/spf/id/skill/systems-thinking> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/user-experience-design> a spf:JobIndustry ;
+    rdfs:label "User Experience Design" ;
+    spf:commonJobTitle "Interaction Designer",
+        "Product Designer",
+        "UI Designer",
+        "UX Designer",
+        "Visual Designer" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/creativity>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/accessibility>,
+        <https://data.example.org/career-coach/spf/id/skill/design-patterns>,
+        <https://data.example.org/career-coach/spf/id/skill/design-systems-management>,
+        <https://data.example.org/career-coach/spf/id/skill/design-thinking>,
+        <https://data.example.org/career-coach/spf/id/skill/gestalt-principles>,
+        <https://data.example.org/career-coach/spf/id/skill/information-architecture>,
+        <https://data.example.org/career-coach/spf/id/skill/information-hierarchy>,
+        <https://data.example.org/career-coach/spf/id/skill/interaction-design>,
+        <https://data.example.org/career-coach/spf/id/skill/making-wireframes>,
+        <https://data.example.org/career-coach/spf/id/skill/prototyping>,
+        <https://data.example.org/career-coach/spf/id/skill/responsive-design>,
+        <https://data.example.org/career-coach/spf/id/skill/typography>,
+        <https://data.example.org/career-coach/spf/id/skill/user-interface-design>,
+        <https://data.example.org/career-coach/spf/id/skill/visual-signifiers> .
+
+<https://data.example.org/career-coach/spf/id/job-industry/user-experience-research> a spf:JobIndustry ;
+    rdfs:label "User Experience Research" ;
+    spf:commonJobTitle "Design Researcher",
+        "Research Assistant",
+        "UX Research Lead",
+        "UX Researcher",
+        "User Researcher" ;
+    spf:transferableInterpersonalSkill <https://data.example.org/career-coach/spf/id/skill/attention-to-detail>,
+        <https://data.example.org/career-coach/spf/id/skill/collaboration>,
+        <https://data.example.org/career-coach/spf/id/skill/critical-thinking> ;
+    spf:transferableTechnicalSkill <https://data.example.org/career-coach/spf/id/skill/affinity-mapping>,
+        <https://data.example.org/career-coach/spf/id/skill/contextual-inquiries>,
+        <https://data.example.org/career-coach/spf/id/skill/data-analysis>,
+        <https://data.example.org/career-coach/spf/id/skill/ethnography>,
+        <https://data.example.org/career-coach/spf/id/skill/experiment-design>,
+        <https://data.example.org/career-coach/spf/id/skill/heuristics>,
+        <https://data.example.org/career-coach/spf/id/skill/interviewing>,
+        <https://data.example.org/career-coach/spf/id/skill/mental-models>,
+        <https://data.example.org/career-coach/spf/id/skill/research-analysis>,
+        <https://data.example.org/career-coach/spf/id/skill/research-facilitation>,
+        <https://data.example.org/career-coach/spf/id/skill/statistics>,
+        <https://data.example.org/career-coach/spf/id/skill/survey-design>,
+        <https://data.example.org/career-coach/spf/id/skill/usability-testing>,
+        <https://data.example.org/career-coach/spf/id/skill/ux-research-method-selection>,
+        <https://data.example.org/career-coach/spf/id/skill/written-communication> .
+
+<https://data.example.org/career-coach/spf/id/deliverable/business-plan> a spf:Deliverable ;
+    rdfs:label "Business Plan" .
+
+<https://data.example.org/career-coach/spf/id/deliverable/go-to-market-plan> a spf:Deliverable ;
+    rdfs:label "Go-To-Market Plan" .
+
+<https://data.example.org/career-coach/spf/id/deliverable/pitch-deck> a spf:Deliverable ;
+    rdfs:label "Pitch Deck" .
+
+<https://data.example.org/career-coach/spf/id/skill/accessibility> a spf:TransferableSkill ;
+    rdfs:label "Accessibility" .
+
+<https://data.example.org/career-coach/spf/id/skill/affinity-mapping> a spf:TransferableSkill ;
+    rdfs:label "Affinity Mapping" .
+
+<https://data.example.org/career-coach/spf/id/skill/algorithm-design> a spf:TransferableSkill ;
+    rdfs:label "Algorithm Design" .
+
+<https://data.example.org/career-coach/spf/id/skill/apis> a spf:TransferableSkill ;
+    rdfs:label "API's" .
+
+<https://data.example.org/career-coach/spf/id/skill/command-line-scripting-languages> a spf:TransferableSkill ;
+    rdfs:label "Command Line Scripting Languages" .
+
+<https://data.example.org/career-coach/spf/id/skill/contextual-inquiries> a spf:TransferableSkill ;
+    rdfs:label "Contextual Inquiries" .
+
+<https://data.example.org/career-coach/spf/id/skill/database-architecture> a spf:TransferableSkill ;
+    rdfs:label "Database Architecture" .
+
+<https://data.example.org/career-coach/spf/id/skill/database-management> a spf:TransferableSkill ;
+    rdfs:label "Database Management" .
+
+<https://data.example.org/career-coach/spf/id/skill/database-queries> a spf:TransferableSkill ;
+    rdfs:label "Database Queries" .
+
+<https://data.example.org/career-coach/spf/id/skill/design-systems-management> a spf:TransferableSkill ;
+    rdfs:label "Design Systems Management" .
+
+<https://data.example.org/career-coach/spf/id/skill/epic-and-feature-management> a spf:TransferableSkill ;
+    rdfs:label "Epic and Feature Management" .
+
+<https://data.example.org/career-coach/spf/id/skill/ethnography> a spf:TransferableSkill ;
+    rdfs:label "Ethnography" .
+
+<https://data.example.org/career-coach/spf/id/skill/expectation-setting> a spf:TransferableSkill ;
+    rdfs:label "Expectation Setting" .
+
+<https://data.example.org/career-coach/spf/id/skill/gestalt-principles> a spf:TransferableSkill ;
+    rdfs:label "Gestalt Principles" .
+
+<https://data.example.org/career-coach/spf/id/skill/heuristics> a spf:TransferableSkill ;
+    rdfs:label "Heuristics" .
+
+<https://data.example.org/career-coach/spf/id/skill/icon-design> a spf:TransferableSkill ;
+    rdfs:label "Icon Design" .
+
+<https://data.example.org/career-coach/spf/id/skill/information-architecture> a spf:TransferableSkill ;
+    rdfs:label "Information Architecture" .
+
+<https://data.example.org/career-coach/spf/id/skill/information-security> a spf:TransferableSkill ;
+    rdfs:label "Information Security" .
+
+<https://data.example.org/career-coach/spf/id/skill/interviewing> a spf:TransferableSkill ;
+    rdfs:label "Interviewing" .
+
+<https://data.example.org/career-coach/spf/id/skill/mental-models> a spf:TransferableSkill ;
+    rdfs:label "Mental Models" .
+
+<https://data.example.org/career-coach/spf/id/skill/network-architecture> a spf:TransferableSkill ;
+    rdfs:label "Network Architecture" .
+
+<https://data.example.org/career-coach/spf/id/skill/object-oriented-programming-languages> a spf:TransferableSkill ;
+    rdfs:label "Object-oriented Programming Languages" .
+
+<https://data.example.org/career-coach/spf/id/skill/problem-statements> a spf:TransferableSkill ;
+    rdfs:label "Problem Statements" .
+
+<https://data.example.org/career-coach/spf/id/skill/receiving-feedback> a spf:TransferableSkill ;
+    rdfs:label "Receiving Feedback" .
+
+<https://data.example.org/career-coach/spf/id/skill/release-management> a spf:TransferableSkill ;
+    rdfs:label "Release Management" .
+
+<https://data.example.org/career-coach/spf/id/skill/requirements-management> a spf:TransferableSkill ;
+    rdfs:label "Requirements Management" .
+
+<https://data.example.org/career-coach/spf/id/skill/server-side-scripting-languages> a spf:TransferableSkill ;
+    rdfs:label "Server-Side Scripting Languages" .
+
+<https://data.example.org/career-coach/spf/id/skill/survey-design> a spf:TransferableSkill ;
+    rdfs:label "Survey Design" .
+
+<https://data.example.org/career-coach/spf/id/skill/ui-specifications-for-development> a spf:TransferableSkill ;
+    rdfs:label "UI Specifications for Development" .
+
+<https://data.example.org/career-coach/spf/id/skill/usability-testing> a spf:TransferableSkill ;
+    rdfs:label "Usability Testing" .
+
+<https://data.example.org/career-coach/spf/id/skill/ux-research-method-selection> a spf:TransferableSkill ;
+    rdfs:label "UX Research Method Selection" .
+
+<https://data.example.org/career-coach/spf/id/skill/velocity-measurement> a spf:TransferableSkill ;
+    rdfs:label "Velocity Measurement" .
+
+<https://data.example.org/career-coach/spf/id/skill/vision-formation> a spf:TransferableSkill ;
+    rdfs:label "Vision Formation" .
+
+<https://data.example.org/career-coach/spf/id/skill/web-scripting-languages> a spf:TransferableSkill ;
+    rdfs:label "Web Scripting Languages" .
+
+<https://data.example.org/career-coach/spf/id/deliverable/project-hand-off> a spf:Deliverable ;
+    rdfs:label "Project Hand-off" .
+
+<https://data.example.org/career-coach/spf/id/deliverable/statement-of-work> a spf:Deliverable ;
+    rdfs:label "Statement of Work" .
+
+<https://data.example.org/career-coach/spf/id/skill/backlog-management> a spf:TransferableSkill ;
+    rdfs:label "Backlog Management" .
+
+<https://data.example.org/career-coach/spf/id/skill/coaching> a spf:TransferableSkill ;
+    rdfs:label "Coaching" .
+
+<https://data.example.org/career-coach/spf/id/skill/delivering-feedback> a spf:TransferableSkill ;
+    rdfs:label "Delivering Feedback" .
+
+<https://data.example.org/career-coach/spf/id/skill/design-patterns> a spf:TransferableSkill ;
+    rdfs:label "Design Patterns" .
+
+<https://data.example.org/career-coach/spf/id/skill/experiment-design> a spf:TransferableSkill ;
+    rdfs:label "Experiment Design" .
+
+<https://data.example.org/career-coach/spf/id/skill/interaction-design> a spf:TransferableSkill ;
+    rdfs:label "Interaction Design" .
+
+<https://data.example.org/career-coach/spf/id/skill/making-wireframes> a spf:TransferableSkill ;
+    rdfs:label "Making Wireframes" .
+
+<https://data.example.org/career-coach/spf/id/skill/meeting-facilitation> a spf:TransferableSkill ;
+    rdfs:label "Meeting Facilitation" .
+
+<https://data.example.org/career-coach/spf/id/skill/prototyping> a spf:TransferableSkill ;
+    rdfs:label "Prototyping" .
+
+<https://data.example.org/career-coach/spf/id/skill/research-facilitation> a spf:TransferableSkill ;
+    rdfs:label "Research Facilitation" .
+
+<https://data.example.org/career-coach/spf/id/skill/responsive-design> a spf:TransferableSkill ;
+    rdfs:label "Responsive Design" .
+
+<https://data.example.org/career-coach/spf/id/skill/scrum-management> a spf:TransferableSkill ;
+    rdfs:label "Scrum Management" .
+
+<https://data.example.org/career-coach/spf/id/skill/user-interface-design> a spf:TransferableSkill ;
+    rdfs:label "User Interface Design" .
+
+<https://data.example.org/career-coach/spf/id/skill/working-agreements> a spf:TransferableSkill ;
+    rdfs:label "Working Agreements" .
+
+<https://data.example.org/career-coach/spf/id/stakeholder/client> a spf:Stakeholder ;
+    rdfs:label "Client" .
+
+<https://data.example.org/career-coach/spf/id/skill/design-thinking> a spf:TransferableSkill ;
+    rdfs:label "Design Thinking" .
+
+<https://data.example.org/career-coach/spf/id/skill/go-to-market-strategy> a spf:TransferableSkill ;
+    rdfs:label "Go-to-Market Strategy" .
+
+<https://data.example.org/career-coach/spf/id/skill/graphic-design> a spf:TransferableSkill ;
+    rdfs:label "Graphic Design" .
+
+<https://data.example.org/career-coach/spf/id/skill/information-hierarchy> a spf:TransferableSkill ;
+    rdfs:label "Information Hierarchy" .
+
+<https://data.example.org/career-coach/spf/id/skill/initiative> a spf:TransferableSkill ;
+    rdfs:label "Initiative" .
+
+<https://data.example.org/career-coach/spf/id/skill/prioritization> a spf:TransferableSkill ;
+    rdfs:label "Prioritization" .
+
+<https://data.example.org/career-coach/spf/id/skill/research-analysis> a spf:TransferableSkill ;
+    rdfs:label "Research Analysis" .
+
+<https://data.example.org/career-coach/spf/id/skill/typography> a spf:TransferableSkill ;
+    rdfs:label "Typography" .
+
+<https://data.example.org/career-coach/spf/id/stakeholder/cross-functional-stakeholder> a spf:Stakeholder ;
+    rdfs:label "Cross-functional Stakeholder" .
+
+<https://data.example.org/career-coach/spf/id/stakeholder/internal-teammate> a spf:Stakeholder ;
+    rdfs:label "Internal Teammate" .
+
+<https://data.example.org/career-coach/spf/id/skill/logical-thinking> a spf:TransferableSkill ;
+    rdfs:label "Logical Thinking" .
+
+<https://data.example.org/career-coach/spf/id/skill/product-market-fit> a spf:TransferableSkill ;
+    rdfs:label "Product-Market Fit" .
+
+<https://data.example.org/career-coach/spf/id/skill/public-speaking> a spf:TransferableSkill ;
+    rdfs:label "Public Speaking" .
+
+<https://data.example.org/career-coach/spf/id/skill/statistics> a spf:TransferableSkill ;
+    rdfs:label "Statistics" .
+
+<https://data.example.org/career-coach/spf/id/skill/teamwork> a spf:TransferableSkill ;
+    rdfs:label "Teamwork" .
+
+<https://data.example.org/career-coach/spf/id/skill/verbal-communication> a spf:TransferableSkill ;
+    rdfs:label "Verbal Communication" .
+
+<https://data.example.org/career-coach/spf/id/skill/visual-signifiers> a spf:TransferableSkill ;
+    rdfs:label "Visual Signifiers" .
+
+<https://data.example.org/career-coach/spf/id/stakeholder/customer> a spf:Stakeholder ;
+    rdfs:label "Customer" .
+
+<https://data.example.org/career-coach/spf/id/stakeholder/end-user> a spf:Stakeholder ;
+    rdfs:label "End-user" .
+
+<https://data.example.org/career-coach/spf/id/skill/building-influence> a spf:TransferableSkill ;
+    rdfs:label "Building Influence" .
+
+<https://data.example.org/career-coach/spf/id/skill/buy-in-generation> a spf:TransferableSkill ;
+    rdfs:label "Buy-in Generation" .
+
+<https://data.example.org/career-coach/spf/id/skill/customer-experience-strategy> a spf:TransferableSkill ;
+    rdfs:label "Customer Experience Strategy" .
+
+<https://data.example.org/career-coach/spf/id/skill/negotiation> a spf:TransferableSkill ;
+    rdfs:label "Negotiation" .
+
+<https://data.example.org/career-coach/spf/id/skill/strategic-thinking> a spf:TransferableSkill ;
+    rdfs:label "Strategic Thinking" .
+
+<https://data.example.org/career-coach/spf/id/skill/systems-thinking> a spf:TransferableSkill ;
+    rdfs:label "Systems Thinking" .
+
+<https://data.example.org/career-coach/spf/id/skill/creativity> a spf:TransferableSkill ;
+    rdfs:label "Creativity" .
+
+<https://data.example.org/career-coach/spf/id/skill/executive-summaries> a spf:TransferableSkill ;
+    rdfs:label "Executive Summaries" .
+
+<https://data.example.org/career-coach/spf/id/skill/presentation> a spf:TransferableSkill ;
+    rdfs:label "Presentation" .
+
+<https://data.example.org/career-coach/spf/id/skill/process-management> a spf:TransferableSkill ;
+    rdfs:label "Process Management" .
+
+<https://data.example.org/career-coach/spf/id/skill/project-management> a spf:TransferableSkill ;
+    rdfs:label "Project Management" .
+
+<https://data.example.org/career-coach/spf/id/skill/advocacy> a spf:TransferableSkill ;
+    rdfs:label "Advocacy" .
+
+<https://data.example.org/career-coach/spf/id/skill/conflict-resolution> a spf:TransferableSkill ;
+    rdfs:label "Conflict Resolution" .
+
+<https://data.example.org/career-coach/spf/id/skill/data-analysis> a spf:TransferableSkill ;
+    rdfs:label "Data Analysis" .
+
+<https://data.example.org/career-coach/spf/id/skill/stakeholder-management> a spf:TransferableSkill ;
+    rdfs:label "Stakeholder Management" .
+
+<https://data.example.org/career-coach/spf/id/skill/business-acumen> a spf:TransferableSkill ;
+    rdfs:label "Business Acumen" .
+
+<https://data.example.org/career-coach/spf/id/skill/written-communication> a spf:TransferableSkill ;
+    rdfs:label "Written Communication" .
+
+<https://data.example.org/career-coach/spf/id/skill/relationship-building> a spf:TransferableSkill ;
+    rdfs:label "Relationship Building" .
+
+<https://data.example.org/career-coach/spf/id/skill/problem-solving> a spf:TransferableSkill ;
+    rdfs:label "Problem-Solving" .
+
+<https://data.example.org/career-coach/spf/id/skill/attention-to-detail> a spf:TransferableSkill ;
+    rdfs:label "Attention to Detail" .
+
+<https://data.example.org/career-coach/spf/id/skill/organization> a spf:TransferableSkill ;
+    rdfs:label "Organization" .
+
+<https://data.example.org/career-coach/spf/id/skill/decision-making> a spf:TransferableSkill ;
+    rdfs:label "Decision-Making" .
+
+<https://data.example.org/career-coach/spf/id/skill/time-management> a spf:TransferableSkill ;
+    rdfs:label "Time Management" .
+
+<https://data.example.org/career-coach/spf/id/skill/collaboration> a spf:TransferableSkill ;
+    rdfs:label "Collaboration" .
+
+<https://data.example.org/career-coach/spf/id/skill/critical-thinking> a spf:TransferableSkill ;
+    rdfs:label "Critical Thinking" .
+
