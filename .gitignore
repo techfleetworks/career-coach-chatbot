@@ -25,3 +25,12 @@ Thumbs.db
 # regenerate them with tools/convert_oews_to_rdf.py)
 /raw/
 /source/
+
+# Node / Next.js (app)
+/node_modules/
+/.next/
+/out/
+/build/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/

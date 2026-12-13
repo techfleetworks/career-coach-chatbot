@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-13T15:03:33Z",
+  "changeRef": "feat/app-foundation",
+  "scope": "App foundation: closed-RAG chat over the committed O*NET/BLS knowledge graph (Next.js 14 + MUI; service/gateway/retrieval layers). Reviewed HEAD vs origin/main in fresh context (general-purpose subagent).",
+  "standard": "ADR-0001/0002/0003 + four-layer closed-RAG design (no decisions.md in repo). Standard is observed from committed ADRs, not inferred.",
+  "filesReviewed": [
+    "src/app/api/chat/route.ts",
+    "src/app/page.tsx",
+    "src/app/providers.tsx",
+    "src/app/layout.tsx",
+    "src/app/theme.ts",
+    "src/server/service/chat-service.ts",
+    "src/server/retrieval/contract.ts",
+    "src/server/retrieval/grounding.ts",
+    "src/server/retrieval/index.ts",
+    "src/server/retrieval/json-retrieval.ts",
+    "src/server/retrieval/load.ts",
+    "src/server/config/env.ts",
+    "src/server/gateway/openrouter.ts",
+    "src/shared/types.ts",
+    "tools/smoke-retrieval.mjs"
+  ],
+  "filesSkipped": [".env.example", ".eslintrc.json", ".gitignore", "next.config.mjs", "package.json", "package-lock.json", "tsconfig.json", "src/app/globals.css", "docs/adr/0003-retrieval-topology-mcp-on-vercel.md"],
+  "matrix": {
+    "src/app/api/chat/route.ts": { "boundary": "cleared (input validation only; no business logic)", "ownership": "finding:F1", "dependency": "cleared", "error-handling": "cleared (400/413/502 reported)" },
+    "src/app/page.tsx": { "boundary": "cleared", "ownership": "n/a (presentation)", "dependency": "cleared (imports @/shared/types + MUI only)", "error-handling": "cleared (user-facing message); +F5 over-engineering" },
+    "src/app/providers.tsx": { "boundary": "cleared", "ownership": "n/a", "dependency": "cleared", "error-handling": "n/a" },
+    "src/app/layout.tsx": { "boundary": "cleared", "ownership": "n/a", "dependency": "cleared", "error-handling": "n/a" },
+    "src/app/theme.ts": { "boundary": "cleared", "ownership": "n/a", "dependency": "cleared", "error-handling": "n/a" },
+    "src/server/service/chat-service.ts": { "boundary": "cleared", "ownership": "cleared", "dependency": "cleared", "error-handling": "cleared (recover+report on GatewayError); +F2 dead code" },
+    "src/server/retrieval/contract.ts": { "boundary": "cleared", "ownership": "n/a", "dependency": "cleared", "error-handling": "n/a" },
+    "src/server/retrieval/grounding.ts": { "boundary": "cleared", "ownership": "n/a", "dependency": "cleared", "error-handling": "cleared" },
+    "src/server/retrieval/index.ts": { "boundary": "cleared", "ownership": "cleared", "dependency": "cleared", "error-handling": "cleared (NullRetrieval returns contract-defined empty/null)" },
+    "src/server/retrieval/json-retrieval.ts": { "boundary": "cleared", "ownership": "cleared", "dependency": "cleared", "error-handling": "cleared (getWage null = contract no-row)" },
+    "src/server/retrieval/load.ts": { "boundary": "cleared", "ownership": "cleared", "dependency": "cleared", "error-handling": "finding:F3" },
+    "src/server/config/env.ts": { "boundary": "cleared", "ownership": "finding:F1 (co-owner)", "dependency": "cleared", "error-handling": "n/a; +F6 dead field" },
+    "src/server/gateway/openrouter.ts": { "boundary": "cleared", "ownership": "n/a", "dependency": "cleared (fetch is the gateway's job)", "error-handling": "cleared (typed GatewayError, timeout, report)" },
+    "src/shared/types.ts": { "boundary": "cleared", "ownership": "n/a", "dependency": "cleared (no server-only import; client-safe)", "error-handling": "n/a" },
+    "tools/smoke-retrieval.mjs": { "boundary": "cleared", "ownership": "n/a", "dependency": "cleared", "error-handling": "cleared; +F4 duplication" }
+  },
+  "findings": [
+    {
+      "id": "F1", "question": "ownership", "severity": "med",
+      "file": "src/app/api/chat/route.ts + src/server/config/env.ts",
+      "summary": "MAX_MESSAGE_CHARS had two owners; the validated zod field was dead and the route re-read raw env (Number('-5')||2000 === -5 → rejects every message; '1e9' disables the bound).",
+      "evidence": "grep getServerEnv|MAX_MESSAGE_CHARS: route.ts read process.env directly; no consumer of the zod field.",
+      "resolution": "fixed — single key-independent owner getMaxMessageChars() in env.ts (validates int/positive, falls back to 2000); route.ts calls it. Verified: 5000-char message → HTTP 413."
+    },
+    {
+      "id": "F2", "question": "over-engineering", "severity": "med",
+      "file": "src/server/service/chat-service.ts",
+      "summary": "Dead bluf computation + misnamed renderGrounded param + void'd local (patch-over-refactor).",
+      "evidence": "chat-service.ts renderGrounded bluf then overwritten; `void description`.",
+      "resolution": "fixed — dropped the description param, set bluf once inside renderGrounded, removed the dead local and overwrite."
+    },
+    {
+      "id": "F3", "question": "error-handling", "severity": "low",
+      "file": "src/server/retrieval/load.ts",
+      "summary": "Load failure recovers to NullRetrieval but reports nothing — the app's most important SLI (graph loaded) is unobservable.",
+      "evidence": "load.ts bare `catch { return null }`; no console.* in src/server.",
+      "resolution": "fixed — console.error with the data dir before falling back; recovery kept."
+    },
+    {
+      "id": "F4", "question": "over-engineering", "severity": "low",
+      "file": "tools/smoke-retrieval.mjs",
+      "summary": "Resolve/levenshtein hand-ported in parallel to the authoritative TS; can drift.",
+      "evidence": "smoke-retrieval.mjs vs json-retrieval.ts.",
+      "resolution": "accepted — file header explicitly states it is NOT the source of truth; longer-term, exercise the compiled module. Tracked, not blocking."
+    },
+    {
+      "id": "F5", "question": "over-engineering", "severity": "low",
+      "file": "src/app/page.tsx",
+      "summary": "Dead ternary: both branches `s.label`.",
+      "evidence": "page.tsx onClick ternary.",
+      "resolution": "fixed — send(s.label)."
+    },
+    {
+      "id": "F6", "question": "over-engineering", "severity": "low",
+      "file": "src/server/config/env.ts",
+      "summary": "RETRIEVAL_INDEX_PATH env field never read (data dir hardcoded) — dead knob implying configurability.",
+      "evidence": "env.ts declared it; load.ts hardcodes process.cwd()/data.",
+      "resolution": "fixed — removed from schema and .env.example."
+    }
+  ],
+  "grepBattery": [
+    "rg -n -i '(request|response|session|cookie|window|document|localStorage)' src/server/ → only gateway fetch Response type + comments; no Next request/session/cookie/DOM in domain. PASS",
+    "rg -n 'fetch\\(|new Response|Headers\\(|axios\\.' src/server/ → only gateway/openrouter.ts (its job). PASS",
+    "rg -n catch-empty|.catch(()=>)|return null/false src/server/ → only F3 (load) + contract-defined nulls. PASS after F3 fix",
+    "rg -n server-only src/shared/ → no matches (client-safe). PASS",
+    "rg -n server-only src/server/ → all 8 server modules import it. PASS"
+  ],
+  "mechanicalGate": "No repo-level `npm run check:architecture` gate exists yet (tracked by board ticket H2). Mechanical half not wired; review half (this record) complete.",
+  "verdict": "6 findings (0 high, 2 med, 4 low). Hard invariants (dependency direction, server-only key isolation, bounded input, read-only data) observed clean. F1/F2/F3/F5/F6 fixed in the same branch and re-verified (typecheck + build green; API re-smoke grounded + 413 length guard). F4 accepted with disclaimer. PASS after fixes."
+}
