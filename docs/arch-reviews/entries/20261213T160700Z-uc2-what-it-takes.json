@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-13T16:07:00Z",
+  "changeRef": "feat/uc2-what-it-takes",
+  "scope": "D2 (UC-2 'what it takes'): deterministic intent routing (ADR-0005), requirements answer with licensing + education-ceiling honesty forks, resolver stemming + strict-winner, OccupationDetail.jobZone/related. Reviewed in fresh context (general-purpose subagent) vs origin/main.",
+  "standard": "ADR-0004 (retrieval topology) + ADR-0005 (intent routing) + four-layer closed-RAG design. Observed from committed ADRs.",
+  "verdict": "PASS — 0 blocking violations, 5 advisory findings. Hard invariants clean (boundary, ownership, dependency direction, error handling); closed-RAG honesty preserved on both model and deterministic paths.",
+  "evidence": "npm run check:architecture PASS; tsc --noEmit exit 0; vitest 15/15 pass; grep battery over src/server/service + src/server/retrieval clean (no req/res/DOM, no server-only in src/shared, intent.ts imports only server-only).",
+  "matrix": {
+    "src/server/service/intent.ts": { "boundary": "cleared (pure routing in service)", "ownership": "n/a", "dependency": "cleared (only server-only)", "error-handling": "n/a (pure)" },
+    "src/server/service/chat-service.ts": { "boundary": "cleared (routing/requirements in service; route stays thin)", "ownership": "cleared (reads detail read-only)", "dependency": "cleared", "error-handling": "cleared (GatewayError recover; else throw→route 502)" },
+    "src/server/retrieval/contract.ts": { "boundary": "cleared (type-only)", "ownership": "cleared (F4 dual projection = acceptable derivation)", "dependency": "cleared", "error-handling": "n/a" },
+    "src/server/retrieval/json-retrieval.ts": { "boundary": "cleared (F1/F2/F3 resolver heuristics, advisory)", "ownership": "cleared (related[] derived read-only, now once)", "dependency": "cleared", "error-handling": "cleared (no-rec returns full empty shape)" },
+    "src/server/retrieval/index.ts": { "boundary": "cleared", "ownership": "cleared", "dependency": "cleared", "error-handling": "cleared (NullRetrieval full empty shape)" }
+  },
+  "findings": [
+    {
+      "id": "F1", "question": "boundary/correctness", "severity": "med", "file": "src/server/service/intent.ts",
+      "summary": "occupationPhrase only stripped 'if ...' tails; a situation clause phrased with with/without/only/but leaked into the resolver phrase.",
+      "resolution": "fixed — the tail strip now also drops with/without/but/only clauses; added two occupationPhrase unit cases."
+    },
+    {
+      "id": "F2", "question": "correctness/ux", "severity": "med", "file": "src/server/retrieval/json-retrieval.ts",
+      "summary": "Strict-winner rule can auto-resolve a unique top-scoring match past a UC-5 disambiguation (degrades gracefully; never fabricates).",
+      "resolution": "accepted per ADR-0005; pinned with tests/resolver.test.ts (strict winner → one; tie → many; none stays none)."
+    },
+    {
+      "id": "F3", "question": "over-engineering", "severity": "low", "file": "src/server/retrieval/json-retrieval.ts",
+      "summary": "Naive stem() over-stems non-plurals but is symmetric (query+title), so matching stays consistent.",
+      "resolution": "accepted — documented in code; Porter-lite stemmer is the future upgrade, not needed now."
+    },
+    {
+      "id": "F4", "question": "over-engineering", "severity": "low", "file": "src/server/retrieval/json-retrieval.ts",
+      "summary": "Related occupations iterated twice (display records + structured related[]). Not dual-ownership — both read-only projections of one record.",
+      "resolution": "fixed — related[] derived once; display records formatted from it."
+    },
+    {
+      "id": "F5", "question": "process", "severity": "low", "file": "package.json",
+      "summary": "Repo had no mechanical architecture gate; the global rule requires adding one with an architectural change.",
+      "resolution": "fixed — added scripts/check-architecture.mjs + `npm run check:architecture` (enforces: no server-only in src/shared; intent.ts pure; no req/res/DOM/next-server in service/retrieval/config; fetch only in the gateway). Full CI wiring + a discriminating/mutation test is board ticket H2."
+    }
+  ],
+  "mechanicalGate": "npm run check:architecture — PASS (added this change)."
+}

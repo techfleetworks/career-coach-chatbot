@@ -1,10 +1,17 @@
 import "server-only";
 import type { ChatResponse, Citation, NextStep, AnswerSection } from "@/shared/types";
 import { getRetrieval } from "@/server/retrieval";
-import type { GroundedRecord, OccupationRef } from "@/server/retrieval/contract";
+import type { GroundedRecord, OccupationRef, OccupationDetail } from "@/server/retrieval/contract";
 import { assembleContextOrRefuse } from "@/server/retrieval/grounding";
 import { callModel, GatewayError } from "@/server/gateway/openrouter";
 import { isGatewayConfigured } from "@/server/config/env";
+import {
+  classifyIntent,
+  occupationPhrase,
+  detectLicensingQuestion,
+  detectEducationCeiling,
+  JOB_ZONE_EDUCATION,
+} from "@/server/service/intent";
 
 // Service layer (board C). Orchestrates one closed-RAG turn: resolve → retrieve detail +
 // wage → ground-or-refuse → (optionally) phrase with the model. Never answers from model
@@ -94,7 +101,7 @@ export async function handleTurn(rawMessage: string): Promise<ChatResponse> {
     );
   }
 
-  const resolved = await retrieval.resolveOccupation(message);
+  const resolved = await retrieval.resolveOccupation(occupationPhrase(message));
 
   if (resolved.kind === "none") {
     const closest = resolved.closest.map((c) => c.title).join(", ");
@@ -117,9 +124,23 @@ export async function handleTurn(rawMessage: string): Promise<ChatResponse> {
     };
   }
 
-  // Single occupation resolved — pull grounded detail + wage.
+  // Single occupation resolved — pull grounded detail once, then route by intent (ADR-0005).
   const occ = resolved.occupation;
   const detail = await retrieval.getOccupationDetail(occ, { topN: 5 });
+
+  if (classifyIntent(message) === "requirements") {
+    return buildRequirements(message, occ, detail);
+  }
+  return buildExplore(message, occ, detail);
+}
+
+/** UC-1: what the occupation involves — tasks/activities/skills + wage, BLUF + chunked. */
+async function buildExplore(
+  message: string,
+  occ: OccupationRef,
+  detail: OccupationDetail,
+): Promise<ChatResponse> {
+  const retrieval = getRetrieval();
   const wage = await retrieval.getWage(occ.socCode);
   const records: GroundedRecord[] = wage ? [...detail.records, wage] : detail.records;
 
@@ -130,27 +151,130 @@ export async function handleTurn(rawMessage: string): Promise<ChatResponse> {
       "Try another career, or pick a journey below.",
     );
   }
-
   const deterministic = renderGrounded(occ, records, grounded.citations);
+  return phraseOrGround(message, occ, grounded.context, grounded.citations, deterministic, nextStepsFor());
+}
 
-  if (!isGatewayConfigured()) {
-    return deterministic;
+const REQUIREMENT_HEADINGS: Record<string, string> = {
+  education: "Typical preparation",
+  skill: "Core skills to build",
+  knowledge: "Knowledge to build",
+  ability: "Key abilities",
+};
+
+/**
+ * UC-2: what it takes to enter the career — education/Job Zone + skills/knowledge/abilities,
+ * with the two closed-RAG honesty forks: licensing (absent from O*NET) and a stated education
+ * ceiling (compare Job Zones; offer lower-barrier related occupations when the target exceeds it).
+ */
+async function buildRequirements(
+  message: string,
+  occ: OccupationRef,
+  detail: OccupationDetail,
+): Promise<ChatResponse> {
+  const wanted = new Set(["education", "skill", "knowledge", "ability"]);
+  const reqRecords = detail.records.filter((r) => wanted.has(r.facet));
+
+  const grounded = assembleContextOrRefuse(reqRecords);
+  if (!grounded.grounded) {
+    return refusal(
+      `I don't have grounded requirements for ${occ.title} yet.`,
+      "Try another career, or pick a journey below.",
+    );
   }
 
+  const byFacet = new Map<string, string[]>();
+  for (const r of reqRecords) {
+    const list = byFacet.get(r.facet) ?? [];
+    list.push(r.text);
+    byFacet.set(r.facet, list);
+  }
+  const sections: AnswerSection[] = [];
+  for (const facet of ["education", "skill", "knowledge", "ability"]) {
+    const items = byFacet.get(facet);
+    if (!items || items.length === 0) continue;
+    sections.push({
+      heading: REQUIREMENT_HEADINGS[facet] ?? facet,
+      body: items.map((i) => `• ${i}`).join("\n"),
+    });
+  }
+
+  const notes = requirementNotes(message, detail);
+  for (const note of notes) sections.push({ heading: "Honest note", body: note });
+
+  const deterministic: ChatResponse = {
+    refused: false,
+    bluf: `What it takes to become ${occ.title}:`,
+    sections,
+    citations: grounded.citations,
+    nextSteps: [
+      { action: "explore", label: "What they do" },
+      { action: "pay", label: "Pay" },
+      { action: "related", label: "Careers like this" },
+    ],
+  };
+
+  // Fold the honesty notes into the model context so phrasing keeps them (never invents a license).
+  const context = notes.length
+    ? `${grounded.context}\n\nHonesty notes (preserve these; do not contradict or drop them):\n${notes
+        .map((n) => `- ${n}`)
+        .join("\n")}`
+    : grounded.context;
+  return phraseOrGround(message, occ, context, grounded.citations, deterministic, deterministic.nextSteps);
+}
+
+/** The UC-2 honesty forks as grounded notes: licensing absence and a stated education ceiling. */
+function requirementNotes(message: string, detail: OccupationDetail): string[] {
+  const notes: string[] = [];
+
+  if (detectLicensingQuestion(message)) {
+    notes.push(
+      `O*NET doesn't track licenses or certifications, so I can't confirm specific licensing for ${detail.occupation.title}. I won't invent one — the typical education is listed above.`,
+    );
+  }
+
+  const ceiling = detectEducationCeiling(message);
+  if (ceiling && detail.jobZone != null) {
+    if (ceiling.jobZone >= detail.jobZone) {
+      notes.push(
+        `${ceiling.phrase} meets the typical preparation (Job Zone ${detail.jobZone}) for ${detail.occupation.title}.`,
+      );
+    } else {
+      const target = JOB_ZONE_EDUCATION[detail.jobZone] ?? `Job Zone ${detail.jobZone}`;
+      const lower = detail.related
+        .filter((r) => r.jobZone != null && r.jobZone <= ceiling.jobZone)
+        .map((r) => `${r.occupation.title} (${r.jobZoneName ?? `Job Zone ${r.jobZone}`})`);
+      const alt = lower.length
+        ? `Related careers that fit ${ceiling.phrase}: ${lower.join("; ")}.`
+        : `The related careers O*NET lists for it also need more than ${ceiling.phrase}, so I won't pretend there's an easy lower-barrier match.`;
+      notes.push(
+        `${detail.occupation.title} typically needs ${target}, which is more than ${ceiling.phrase}. ${alt}`,
+      );
+    }
+  }
+
+  return notes;
+}
+
+/** Phrase the grounded context with the model, or return the deterministic grounded answer (C3). */
+async function phraseOrGround(
+  message: string,
+  occ: OccupationRef,
+  context: string,
+  citations: Citation[],
+  deterministic: ChatResponse,
+  nextSteps: NextStep[],
+): Promise<ChatResponse> {
+  if (!isGatewayConfigured()) return deterministic;
+
   try {
-    const user = `User asked: "${message}"\n\nGrounded records for ${occ.title} (O*NET-SOC ${occ.onetSocCode}):\n${grounded.context}\n\nAnswer the user about this occupation using ONLY these records.`;
+    const user = `User asked: "${message}"\n\nGrounded records for ${occ.title} (O*NET-SOC ${occ.onetSocCode}):\n${context}\n\nAnswer the user using ONLY these records.`;
     const text = await callModel({ system: SYSTEM_PROMPT, user });
     const [first, ...rest] = text.split("\n").filter((l) => l.trim().length > 0);
     const sections: AnswerSection[] = rest.length
       ? [{ heading: "Details", body: rest.join("\n") }]
       : deterministic.sections;
-    return {
-      refused: false,
-      bluf: first ?? deterministic.bluf,
-      sections,
-      citations: grounded.citations,
-      nextSteps: nextStepsFor(),
-    };
+    return { refused: false, bluf: first ?? deterministic.bluf, sections, citations, nextSteps };
   } catch (err) {
     // C3: recover — the model is optional phrasing; the grounded facts still answer the user.
     if (err instanceof GatewayError) {

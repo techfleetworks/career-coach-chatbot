@@ -2,7 +2,7 @@ import "server-only";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-// Loads the committed JSON projection (ADR-0003) once and builds in-memory indexes.
+// Loads the committed JSON projection (ADR-0004) once and builds in-memory indexes.
 // The JSON files are the generated read serialization of the grounded graph; this module
 // never writes them. If the files are not present/readable, load() returns null and the
 // retrieval layer falls back to an honest refusal (closed-RAG).

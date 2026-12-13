@@ -6,10 +6,11 @@ import type {
   OccupationRef,
   OccupationDetail,
   GroundedRecord,
+  RelatedOccupation,
 } from "./contract";
 import type { GraphData, OnetRecord, OewsRecord } from "./load";
 
-// In-memory Repository over the committed JSON projection (ADR-0003). Read-only; no user
+// In-memory Repository over the committed JSON projection (ADR-0004). Read-only; no user
 // input is ever used as a query language. Resolution is exact → contains → token-overlap →
 // fuzzy, then an honest no-match. Every returned record carries its own citation (UC-7).
 
@@ -24,6 +25,11 @@ function tokens(s: string): string[] {
   return normalize(s)
     .split(/[^a-z0-9]+/)
     .filter((t) => t.length > 2 && !STOPWORDS.has(t));
+}
+
+/** Naive, symmetric plural stem: drops one trailing "s" so nurse≈nurses, developer≈developers. */
+function stem(token: string): string {
+  return token.endsWith("s") ? token.slice(0, -1) : token;
 }
 
 /** Classic Levenshtein distance, for typo "did you mean" only. */
@@ -78,20 +84,25 @@ export class JsonRetrieval implements RetrievalTools {
       return { kind: "many", candidates: this.refs(sorted.slice(0, MAX_CANDIDATES).map((t) => t.socCode)) };
     }
 
-    // 3) token overlap (e.g. "data analyst" → titles sharing "data"/"analyst")
-    const qTokens = new Set(tokens(q));
+    // 3) token overlap, plural-insensitive (e.g. "software developer make" → Software Developers).
+    //    A uniquely top-scoring title resolves to one; a tie stays an honest pick-list (UC-5).
+    const qTokens = new Set(tokens(q).map(stem));
     if (qTokens.size > 0) {
       const scored = titles
         .map((t) => {
-          const tt = new Set(tokens(t.title));
+          const tt = new Set(tokens(t.title).map(stem));
           let score = 0;
           for (const tok of qTokens) if (tt.has(tok)) score++;
           return { t, score };
         })
         .filter((x) => x.score > 0)
         .sort((a, b) => b.score - a.score || a.t.titleLower.length - b.t.titleLower.length);
-      if (scored.length === 1) return { kind: "one", occupation: this.refBySoc(scored[0]!.t.socCode) };
-      if (scored.length > 1) {
+      if (scored.length > 0) {
+        const topScore = scored[0]!.score;
+        const leaders = scored.filter((x) => x.score === topScore);
+        if (leaders.length === 1) {
+          return { kind: "one", occupation: this.refBySoc(leaders[0]!.t.socCode) };
+        }
         return { kind: "many", candidates: this.refs(scored.slice(0, MAX_CANDIDATES).map((x) => x.t.socCode)) };
       }
     }
@@ -113,7 +124,7 @@ export class JsonRetrieval implements RetrievalTools {
     opts?: { facets?: string[]; topN?: number },
   ): Promise<OccupationDetail> {
     const rec = this.data.bySoc.get(occupation.onetSocCode);
-    if (!rec) return { occupation, records: [] };
+    if (!rec) return { occupation, jobZone: null, jobZoneName: null, records: [], related: [] };
 
     const cite: Citation = {
       source: "ONET",
@@ -140,9 +151,27 @@ export class JsonRetrieval implements RetrievalTools {
     for (const oi of slice(rec.occupationalInterest)) push("interest", `${oi.element} (RIASEC level ${oi.interestLevel})`);
     for (const wc of slice(rec.workContextFeature)) push("work_context", `${wc.element} (context ${wc.contextLevel})`);
     if (rec.jobZoneName) push("education", rec.jobZoneName);
-    for (const r of slice(rec.relatedOccupation)) push("related", `${r.title} (${r.onetSOCCode})`);
 
-    return { occupation, records: out };
+    // Structured related occupations with their Job Zones (decision input for UC-2 education
+    // ceilings), derived once read-only from the record. The display records are formatted
+    // from this same list so there is a single derivation.
+    const related: RelatedOccupation[] = (rec.relatedOccupation ?? []).map((r) => {
+      const linked = this.data.bySoc.get(r.onetSOCCode);
+      return {
+        occupation: { title: r.title, onetSocCode: r.onetSOCCode, socCode: r.onetSOCCode.slice(0, 7) },
+        jobZone: linked?.jobZone ?? null,
+        jobZoneName: linked?.jobZoneName ?? null,
+      };
+    });
+    for (const r of slice(related)) push("related", `${r.occupation.title} (${r.occupation.onetSocCode})`);
+
+    return {
+      occupation,
+      jobZone: rec.jobZone ?? null,
+      jobZoneName: rec.jobZoneName ?? null,
+      records: out,
+      related,
+    };
   }
 
   async getWage(socCode: string): Promise<GroundedRecord | null> {
