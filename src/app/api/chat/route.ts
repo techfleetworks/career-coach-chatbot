@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { handleTurn } from "@/server/service/chat-service";
+import { getMaxMessageChars } from "@/server/config/env";
 
 // Chat API (board C1 entrypoint). Runs on the Node runtime because retrieval reads the
 // bundled JSON from disk. The OpenRouter key stays server-side. Errors are reported, never
@@ -20,9 +21,9 @@ export async function POST(req: Request): Promise<Response> {
     return NextResponse.json({ error: "message is required" }, { status: 400 });
   }
 
-  // Input hardening (C4): bound the message length. Real per-client rate limiting is its own
-  // ticket (C4) and needs shared storage on serverless.
-  const maxChars = Number(process.env.MAX_MESSAGE_CHARS) || 2000;
+  // Input hardening (C4): bound the message length using the validated owner (env.ts). Real
+  // per-client rate limiting is its own ticket (C4) and needs shared storage on serverless.
+  const maxChars = getMaxMessageChars();
   if (message.length > maxChars) {
     return NextResponse.json({ error: `message too long (max ${maxChars} characters)` }, { status: 413 });
   }

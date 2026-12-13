@@ -49,7 +49,6 @@ const FACET_HEADINGS: Record<string, string> = {
 /** Deterministic, fully-grounded rendering straight from the records (no model needed). */
 function renderGrounded(
   occ: OccupationRef,
-  description: string,
   records: GroundedRecord[],
   citations: Citation[],
 ): ChatResponse {
@@ -68,7 +67,7 @@ function renderGrounded(
   }
   return {
     refused: false,
-    bluf: `${occ.title}: ${description.split(". ")[0]}.`,
+    bluf: `${occ.title} — grounded summary below.`,
     sections,
     citations,
     nextSteps: nextStepsFor(),
@@ -132,12 +131,7 @@ export async function handleTurn(rawMessage: string): Promise<ChatResponse> {
     );
   }
 
-  const description =
-    detail.records.find((r) => r.facet === "task")?.text ?? `the work of ${occ.title}`;
-  const deterministic = renderGrounded(occ, occ.title, records, grounded.citations);
-  // Keep the BLUF honest: derive it from a core task rather than inventing a summary.
-  deterministic.bluf = `${occ.title} — grounded summary below.`;
-  void description;
+  const deterministic = renderGrounded(occ, records, grounded.citations);
 
   if (!isGatewayConfigured()) {
     return deterministic;

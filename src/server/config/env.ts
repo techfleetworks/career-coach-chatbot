@@ -10,9 +10,12 @@ const EnvSchema = z.object({
   OPENROUTER_MODEL: z.string().min(1).default("anthropic/claude-3.5-sonnet"),
   OPENROUTER_APP_URL: z.string().optional(),
   OPENROUTER_APP_TITLE: z.string().default("Tech Fleet Career Coach"),
-  RETRIEVAL_INDEX_PATH: z.string().optional(),
-  MAX_MESSAGE_CHARS: z.coerce.number().int().positive().default(2000),
 });
+
+// The input-length bound is owned here (one owner) and validated independently of the
+// gateway key, so the boundary (route.ts) can enforce it on the grounded-only path even
+// when OPENROUTER_API_KEY is unset. A garbage value falls back to the safe default.
+const MaxMessageCharsSchema = z.coerce.number().int().positive().default(2000);
 
 export type ServerEnv = z.infer<typeof EnvSchema>;
 
@@ -33,4 +36,10 @@ export function getServerEnv(): ServerEnv {
 /** True when the model gateway is configured. Lets routes report "not configured" cleanly. */
 export function isGatewayConfigured(): boolean {
   return Boolean(process.env.OPENROUTER_API_KEY);
+}
+
+/** Validated max message length (key-independent). Garbage input falls back to the default. */
+export function getMaxMessageChars(): number {
+  const parsed = MaxMessageCharsSchema.safeParse(process.env.MAX_MESSAGE_CHARS);
+  return parsed.success ? parsed.data : 2000;
 }

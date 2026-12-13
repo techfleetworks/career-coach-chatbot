@@ -110,7 +110,11 @@ export function loadGraph(): GraphData | null {
 
     cache = { bySoc, titles, oewsBySoc7, oewsYear };
     return cache;
-  } catch {
+  } catch (err) {
+    // Recover (fall back to an honest no-data refusal) AND report: this is the app's single
+    // most important SLI — a missing/corrupt projection must be visible to operators, not
+    // indistinguishable from "intentionally no data".
+    console.error(`[retrieval] failed to load graph projection from ${DATA_DIR}:`, err);
     cache = null;
     return null;
   }

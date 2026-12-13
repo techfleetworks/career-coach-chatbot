@@ -187,7 +187,7 @@ export default function Home() {
             <Chip
               key={i}
               label={s.label}
-              onClick={() => send(s.action === "select" ? s.label : s.label)}
+              onClick={() => send(s.label)}
               clickable
             />
           ))}
