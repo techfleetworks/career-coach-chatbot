@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-13",
+  "changeRef": "feat/b4-discovery-matching",
+  "scope": [
+    "src/server/retrieval/contract.ts",
+    "src/server/retrieval/index.ts",
+    "src/server/retrieval/json-retrieval.ts"
+  ],
+  "reviewMode": "fresh-context subagent (general-purpose), four-questions matrix over every changed code file",
+  "matrix": {
+    "src/server/retrieval/contract.ts": {
+      "boundary": "n/a — type declarations only",
+      "ownership": "n/a — no logic",
+      "dependency": "cleared — server-only:1; Citation imported from @/shared only",
+      "errorHandling": "n/a"
+    },
+    "src/server/retrieval/index.ts": {
+      "boundary": "cleared — NullRetrieval mirrors the contract",
+      "ownership": "cleared — returns literal, no state",
+      "dependency": "cleared — server-only:1; imports ./contract, ./load, ./json-retrieval",
+      "errorHandling": "cleared — honest zero fallback"
+    },
+    "src/server/retrieval/json-retrieval.ts": {
+      "boundary": "cleared — retrieval/domain layer, read-only over the Repository",
+      "ownership": "cleared — no this.data mutation; copy-before-sort; array copies before seeding",
+      "dependency": "cleared — grep battery clean; server-only:1",
+      "errorHandling": "cleared — non-null assertions guarded by prior length check; early zero; no throw"
+    }
+  },
+  "grepBattery": [
+    "grep -rniE '(request|response|fetch|callModel|window|document)' src/server/retrieval -> no output",
+    "grep -rn 'server-only' src/server/retrieval -> contract.ts:1, grounding.ts:1, index.ts:1, json-retrieval.ts:1, load.ts:1",
+    "node scripts/check-architecture.mjs -> architecture gate: PASS (exit 0)"
+  ],
+  "findings": [
+    { "id": "F1", "question": "correctness", "severity": "low-med", "file": "src/server/retrieval/json-retrieval.ts", "summary": "matchByProfile did not dedupe matched traits before scoring, unlike findTransferable — a trait in two categories could double-count.", "resolution": "fixed — matched deduped with a Set before scoring; regression test added" },
+    { "id": "F2", "question": "boundary/maintainability", "severity": "low-med", "file": "src/server/retrieval/json-retrieval.ts", "summary": "New onetCite helper duplicated the inline ONET citation in getOccupationDetail (two builders of the same shape).", "resolution": "fixed — getOccupationDetail now calls this.onetCite(rec); one builder" },
+    { "id": "F3", "question": "correctness", "severity": "low", "file": "src/server/retrieval/json-retrieval.ts", "summary": "jobZoneMax admits occupations with unknown Job Zone past the cap without documenting the intent.", "resolution": "documented — keep-on-unknown is intended (unknown is not 'needing more than the cap'); comment + ADR note added" },
+    { "id": "F4", "question": "error-handling", "severity": "low", "file": "src/server/retrieval/json-retrieval.ts", "summary": "Invalid fromSocCode with no explicit traits returned zero with an empty relaxable list — ambiguous vs a genuine no-share.", "resolution": "fixed — distinct zero reason 'source occupation not found'; regression test added" },
+    { "id": "F5", "question": "determinism", "severity": "low", "file": "src/server/retrieval/json-retrieval.ts", "summary": "top-2 interest cut had no secondary tiebreaker when interestLevel ties.", "resolution": "fixed — secondary key a.element.localeCompare(b.element) added" }
+  ],
+  "mechanicalGate": "node scripts/check-architecture.mjs -> PASS (exit 0)",
+  "typecheck": "tsc --noEmit -> exit 0",
+  "tests": "vitest run -> 36 passed (b4-matching: 8)",
+  "verdict": "PASS — 5 findings, all low/low-med, none blocking; 4 fixed, 1 documented. Re-ran gates green after fixes."
+}

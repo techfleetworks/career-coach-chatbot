@@ -68,6 +68,67 @@ export interface OccupationDetail {
   related: RelatedOccupation[];
 }
 
+/**
+ * A worker-characteristics profile for app-led discovery (B4/UC-3). All fields optional; more
+ * fields narrow the match. Names are O*NET element names ("Social", "Active Listening") that the
+ * intake journey (E1) maps its tappable choices to. Deferred: SPF-industry seeding (needs SPF in
+ * the projection, ticket A4).
+ */
+export interface WorkerProfile {
+  /** RIASEC interest names. An occupation matches when the interest is among its strongest. */
+  interests?: string[];
+  workStyles?: string[];
+  abilities?: string[];
+  skills?: string[];
+  /** Education ceiling: exclude occupations needing more than this O*NET Job Zone (1–5). */
+  jobZoneMax?: number;
+}
+
+/** One occupation matched to a profile, with the characteristics that matched (the "why it fits"). */
+export interface ProfileMatch {
+  occupation: OccupationRef;
+  jobZone: number | null;
+  jobZoneName: string | null;
+  /** The profile characteristics this occupation matched — shown to the user as "why it fits you". */
+  matched: string[];
+  score: number;
+  citation: Citation;
+}
+
+/**
+ * A background to find transferable careers from (B4/UC-4). Either explicit characteristics, or
+ * seed from an occupation the person already has via `fromSocCode` (its own important
+ * skills/abilities/knowledge become the background).
+ */
+export interface Background {
+  skills?: string[];
+  abilities?: string[];
+  knowledge?: string[];
+  /** O*NET-SOC code of an occupation to seed the background from (e.g. "29-1141.00"). */
+  fromSocCode?: string;
+}
+
+/** One occupation that shares characteristics with a background — a transferable move (UC-4). */
+export interface TransferMatch {
+  occupation: OccupationRef;
+  /** The shared skills/abilities/knowledge that transfer — named for the user. */
+  shared: string[];
+  score: number;
+  /** True when it is in a different SOC major group — a non-obvious cross-field transfer. */
+  crossField: boolean;
+  citation: Citation;
+}
+
+/**
+ * Match outcome with the signals the discovery journey (Epic E) uses: `ok` ranks a 3–5 shortlist;
+ * `too_many` means the input was too broad to discriminate (narrow it); `zero` means nothing
+ * matched and names the filters that could be relaxed.
+ */
+export type MatchResult<T> =
+  | { kind: "ok"; matches: T[] }
+  | { kind: "too_many"; matches: T[]; total: number }
+  | { kind: "zero"; relaxable: string[] };
+
 /** The read-only retrieval surface. Implemented in-process over the generated index. */
 export interface RetrievalTools {
   /** Resolve a phrase to occupation(s): exact / synonym / fuzzy / none (B2). */
@@ -81,6 +142,10 @@ export interface RetrievalTools {
   getWage(socCode: string): Promise<GroundedRecord | null>;
   /** Structured wage facts (median + range) by SOC; null when there is no usable row (UC-8). */
   getWageDetail(socCode: string): Promise<WageDetail | null>;
+  /** Rank occupations by overlap with a worker-characteristics profile (B4/UC-3). */
+  matchByProfile(profile: WorkerProfile): Promise<MatchResult<ProfileMatch>>;
+  /** Find occupations that share skills/abilities/knowledge with a background (B4/UC-4). */
+  findTransferable(background: Background): Promise<MatchResult<TransferMatch>>;
   /** Whether a usable index is loaded. When false, the app refuses honestly (closed-RAG). */
   isReady(): boolean;
 }
