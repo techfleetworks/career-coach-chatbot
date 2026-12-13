@@ -6,6 +6,11 @@ import type {
   OccupationRef,
   GroundedRecord,
   WageDetail,
+  WorkerProfile,
+  ProfileMatch,
+  Background,
+  TransferMatch,
+  MatchResult,
 } from "./contract";
 import { loadGraph } from "./load";
 import { JsonRetrieval } from "./json-retrieval";
@@ -34,6 +39,12 @@ class NullRetrieval implements RetrievalTools {
   }
   async getWageDetail(_socCode: string): Promise<WageDetail | null> {
     return null;
+  }
+  async matchByProfile(_profile: WorkerProfile): Promise<MatchResult<ProfileMatch>> {
+    return { kind: "zero", relaxable: [] };
+  }
+  async findTransferable(_background: Background): Promise<MatchResult<TransferMatch>> {
+    return { kind: "zero", relaxable: [] };
   }
 }
 

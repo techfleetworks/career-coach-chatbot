@@ -8,6 +8,11 @@ import type {
   GroundedRecord,
   RelatedOccupation,
   WageDetail,
+  WorkerProfile,
+  ProfileMatch,
+  Background,
+  TransferMatch,
+  MatchResult,
 } from "./contract";
 import type { GraphData, OnetRecord, OewsRecord } from "./load";
 
@@ -17,6 +22,37 @@ import type { GraphData, OnetRecord, OewsRecord } from "./load";
 
 const STOPWORDS = new Set(["a", "an", "the", "of", "and", "or", "for", "to", "in", "as", "my"]);
 const MAX_CANDIDATES = 6;
+
+// Discovery/transfer matching (B4) tuning.
+const SHORTLIST = 5; // UC-3/UC-4 return a 3–5 shortlist.
+const TOO_MANY_LEADERS = 15; // more than this many occupations tied at the top score = too broad.
+const TOP_INTERESTS = 2; // an occupation "has" a RIASEC interest if it is among its 2 strongest.
+
+function factNames(facts?: { element: string }[]): string[] {
+  return (facts ?? []).map((f) => f.element);
+}
+function lowerSet(names?: string[]): Set<string> {
+  return new Set((names ?? []).map((s) => s.toLowerCase()));
+}
+/** Push each fact whose element name is in `want` (case-insensitive), keeping O*NET's own casing. */
+function matchNamed(want: Set<string>, facts: { element: string }[] | undefined, out: string[]): void {
+  for (const f of facts ?? []) if (want.has(f.element.toLowerCase())) out.push(f.element);
+}
+/** The occupation's strongest RIASEC interests (by level), lower-cased, for profile matching. */
+function topInterestNames(rec: OnetRecord, n: number): Set<string> {
+  return new Set(
+    (rec.occupationalInterest ?? [])
+      .slice()
+      // Stable secondary key so the top-N cut is principled, not input-order-dependent, when levels tie.
+      .sort((a, b) => (b.interestLevel ?? 0) - (a.interestLevel ?? 0) || a.element.localeCompare(b.element))
+      .slice(0, n)
+      .map((x) => x.element.toLowerCase()),
+  );
+}
+/** SOC major group (first two digits) — the axis for "cross-field" transfers. */
+function majorGroup(soc: string): string {
+  return soc.slice(0, 2);
+}
 
 function normalize(s: string): string {
   return s.toLowerCase().replace(/\s+/g, " ").trim();
@@ -127,12 +163,7 @@ export class JsonRetrieval implements RetrievalTools {
     const rec = this.data.bySoc.get(occupation.onetSocCode);
     if (!rec) return { occupation, jobZone: null, jobZoneName: null, records: [], related: [] };
 
-    const cite: Citation = {
-      source: "ONET",
-      label: "O*NET",
-      occupationTitle: rec.title,
-      onetSocCode: rec.onetSOCCode,
-    };
+    const cite = this.onetCite(rec);
     const want = opts?.facets ? new Set(opts.facets) : null;
     const cap = opts?.topN;
     const out: GroundedRecord[] = [];
@@ -209,6 +240,138 @@ export class JsonRetrieval implements RetrievalTools {
       text: `Typical pay: about $${median}/year (median).`,
       citation: detail.citation,
     };
+  }
+
+  // B4/UC-3: rank occupations by overlap with a worker-characteristics profile. Interests match
+  // when the profile interest is among the occupation's strongest (every occupation carries all
+  // six RIASEC, so presence alone is meaningless); skills/abilities/work-styles match by presence
+  // among the occupation's important/distinctive facts. Additive score = count of matched traits.
+  async matchByProfile(profile: WorkerProfile): Promise<MatchResult<ProfileMatch>> {
+    const wantInterests = lowerSet(profile.interests);
+    const wantStyles = lowerSet(profile.workStyles);
+    const wantAbilities = lowerSet(profile.abilities);
+    const wantSkills = lowerSet(profile.skills);
+
+    const relaxable: string[] = [];
+    if (wantInterests.size) relaxable.push("interests");
+    if (wantStyles.size) relaxable.push("work styles");
+    if (wantAbilities.size) relaxable.push("abilities");
+    if (wantSkills.size) relaxable.push("skills");
+    if (profile.jobZoneMax != null) relaxable.push("education level");
+
+    if (wantInterests.size + wantStyles.size + wantAbilities.size + wantSkills.size === 0) {
+      return { kind: "zero", relaxable };
+    }
+
+    const scored: { rec: OnetRecord; matched: string[] }[] = [];
+    for (const rec of this.data.bySoc.values()) {
+      // Keep-on-unknown: only EXCLUDE when the Job Zone is known and exceeds the cap. An occupation
+      // with no Job Zone is not "needing more than the cap", so it stays (its match carries jobZone null).
+      if (profile.jobZoneMax != null && rec.jobZone != null && rec.jobZone > profile.jobZoneMax) continue;
+      const matched: string[] = [];
+      if (wantInterests.size) {
+        const top = topInterestNames(rec, TOP_INTERESTS);
+        for (const i of profile.interests ?? []) if (top.has(i.toLowerCase())) matched.push(i);
+      }
+      matchNamed(wantStyles, rec.distinctiveWorkStyle, matched);
+      matchNamed(wantAbilities, rec.importantAbility, matched);
+      matchNamed(wantSkills, rec.importantSkill, matched);
+      // Dedupe so a trait requested in two categories (or listed on the record twice) is not
+      // double-counted — the same scoring rule findTransferable uses, so UC-3/UC-4 scores compare.
+      if (matched.length) scored.push({ rec, matched: [...new Set(matched)] });
+    }
+    if (scored.length === 0) return { kind: "zero", relaxable };
+
+    scored.sort((a, b) => b.matched.length - a.matched.length || a.rec.title.localeCompare(b.rec.title));
+    const topScore = scored[0]!.matched.length;
+    const leaders = scored.filter((s) => s.matched.length === topScore).length;
+    const matches = scored.slice(0, SHORTLIST).map((s) => this.toProfileMatch(s.rec, s.matched));
+    if (leaders > TOO_MANY_LEADERS) return { kind: "too_many", matches, total: scored.length };
+    return { kind: "ok", matches };
+  }
+
+  // B4/UC-4: find occupations that share skills/abilities/knowledge with a background. The
+  // background is explicit traits and/or seeded from an occupation the person already has
+  // (fromSocCode). Cross-field (different SOC major group) results are the non-obvious transfers.
+  async findTransferable(bg: Background): Promise<MatchResult<TransferMatch>> {
+    const skills = [...(bg.skills ?? [])];
+    const abilities = [...(bg.abilities ?? [])];
+    const knowledge = [...(bg.knowledge ?? [])];
+    let sourceSoc: string | null = null;
+    let sourceMajor: string | null = null;
+    let sourceNotFound = false;
+    if (bg.fromSocCode) {
+      const src = this.data.bySoc.get(bg.fromSocCode);
+      if (src) {
+        sourceSoc = src.onetSOCCode;
+        sourceMajor = majorGroup(src.onetSOCCode);
+        skills.push(...factNames(src.importantSkill));
+        abilities.push(...factNames(src.importantAbility));
+        knowledge.push(...factNames(src.importantKnowledge));
+      } else {
+        sourceNotFound = true;
+      }
+    }
+    const wantSkills = lowerSet(skills);
+    const wantAbilities = lowerSet(abilities);
+    const wantKnowledge = lowerSet(knowledge);
+
+    const relaxable: string[] = [];
+    if (wantSkills.size) relaxable.push("skills");
+    if (wantAbilities.size) relaxable.push("abilities");
+    if (wantKnowledge.size) relaxable.push("knowledge");
+
+    if (wantSkills.size + wantAbilities.size + wantKnowledge.size === 0) {
+      // Honest refusal: distinguish "the occupation you named is not in our data" from
+      // "it exists but shares nothing", so the journey can tell the user which it is.
+      if (sourceNotFound) return { kind: "zero", relaxable: ["source occupation not found"] };
+      return { kind: "zero", relaxable };
+    }
+
+    const scored: { rec: OnetRecord; shared: string[]; crossField: boolean }[] = [];
+    for (const rec of this.data.bySoc.values()) {
+      if (sourceSoc && rec.onetSOCCode === sourceSoc) continue;
+      const shared: string[] = [];
+      matchNamed(wantSkills, rec.importantSkill, shared);
+      matchNamed(wantAbilities, rec.importantAbility, shared);
+      matchNamed(wantKnowledge, rec.importantKnowledge, shared);
+      if (shared.length) {
+        scored.push({
+          rec,
+          shared: [...new Set(shared)],
+          crossField: sourceMajor != null && majorGroup(rec.onetSOCCode) !== sourceMajor,
+        });
+      }
+    }
+    if (scored.length === 0) return { kind: "zero", relaxable };
+
+    scored.sort((a, b) => b.shared.length - a.shared.length || a.rec.title.localeCompare(b.rec.title));
+    const topScore = scored[0]!.shared.length;
+    const leaders = scored.filter((s) => s.shared.length === topScore).length;
+    const matches: TransferMatch[] = scored.slice(0, SHORTLIST).map((s) => ({
+      occupation: this.ref(s.rec),
+      shared: s.shared,
+      score: s.shared.length,
+      crossField: s.crossField,
+      citation: this.onetCite(s.rec),
+    }));
+    if (leaders > TOO_MANY_LEADERS) return { kind: "too_many", matches, total: scored.length };
+    return { kind: "ok", matches };
+  }
+
+  private toProfileMatch(rec: OnetRecord, matched: string[]): ProfileMatch {
+    return {
+      occupation: this.ref(rec),
+      jobZone: rec.jobZone ?? null,
+      jobZoneName: rec.jobZoneName ?? null,
+      matched,
+      score: matched.length,
+      citation: this.onetCite(rec),
+    };
+  }
+
+  private onetCite(rec: OnetRecord): Citation {
+    return { source: "ONET", label: "O*NET", occupationTitle: rec.title, onetSocCode: rec.onetSOCCode };
   }
 
   private refBySoc(soc: string): OccupationRef {
