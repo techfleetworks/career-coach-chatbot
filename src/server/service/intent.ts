@@ -4,7 +4,7 @@ import "server-only";
 // no network, fully unit-testable. The LLM only phrases an already-routed, already-grounded
 // answer — it never decides the route.
 
-export type Intent = "explore" | "requirements";
+export type Intent = "explore" | "requirements" | "wage";
 
 // Signals that the user is asking "what does it take to enter this career" (UC-2) rather than
 // "what does this occupation involve" (UC-1). Coarse on purpose; misses degrade to "explore",
@@ -33,9 +33,20 @@ const REQUIREMENT_SIGNALS = [
   "credential",
 ];
 
+// Signals that the user is asking about pay (UC-8). Word-boundary matched so "make" never
+// mis-fires on "makeup artist"; "how much" covers the "what does a nurse make" phrasing.
+// "compensation" and "income" are deliberately EXCLUDED: they are O*NET occupation-title words
+// ("Compensation and Benefits Managers", "income tax preparers"), so using them as wage signals
+// would misroute and mangle questions about those very occupations.
+const WAGE_SIGNALS = /\b(how much|pay|salary|salaries|wage|wages|earns?|earning|earnings|paid)\b/;
+
+// Requirements (UC-2) takes precedence over wage (UC-8) over explore (UC-1). A misroute degrades
+// to a still-grounded, still-cited answer that offers the other journeys as chips.
 export function classifyIntent(message: string): Intent {
   const m = message.toLowerCase();
-  return REQUIREMENT_SIGNALS.some((s) => m.includes(s)) ? "requirements" : "explore";
+  if (REQUIREMENT_SIGNALS.some((s) => m.includes(s))) return "requirements";
+  if (WAGE_SIGNALS.test(m)) return "wage";
+  return "explore";
 }
 
 /**
@@ -53,9 +64,12 @@ export function occupationPhrase(message: string): string {
   if (pivot && pivot[1]) m = ` ${pivot[1]} `;
   // Strip question lead-ins and requirement words.
   m = m.replace(
-    /\b(what does it take|what it takes|what do i need|how do i|how do you|how to|tell me about|what does|what is|what are|explore|requirements?|qualifications?|to enter|to get into|do i need)\b/g,
+    /\b(what does it take|what it takes|what do i need|how do i|how do you|how to|tell me about|how much(?: does| do| is| are| can| will)?|what'?s the|what'?s|what does|what is|what are|explore|requirements?|qualifications?|to enter|to get into|do i need)\b/g,
     " ",
   );
+  // Strip wage lead-ins and nouns so a pay question resolves to the bare title (UC-8).
+  m = m.replace(/\bhow much\b/g, " ");
+  m = m.replace(/\b(pay|salary|salaries|wage|wages|earns?|earning|earnings|paid)\b/g, " ");
   // Strip trailing explore verbs ("... do", "... involve").
   m = m.replace(/\b(do|does|involve|involves|mean|means|entail|entails|make|makes|pay|pays)\b\s*$/g, " ");
   // Strip bare articles/fillers.

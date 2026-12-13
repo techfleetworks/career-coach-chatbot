@@ -5,6 +5,7 @@ import type {
   OccupationDetail,
   OccupationRef,
   GroundedRecord,
+  WageDetail,
 } from "./contract";
 import { loadGraph } from "./load";
 import { JsonRetrieval } from "./json-retrieval";
@@ -29,6 +30,9 @@ class NullRetrieval implements RetrievalTools {
     return { occupation, jobZone: null, jobZoneName: null, records: [], related: [] };
   }
   async getWage(_socCode: string): Promise<GroundedRecord | null> {
+    return null;
+  }
+  async getWageDetail(_socCode: string): Promise<WageDetail | null> {
     return null;
   }
 }
