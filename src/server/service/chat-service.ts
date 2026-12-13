@@ -124,14 +124,81 @@ export async function handleTurn(rawMessage: string): Promise<ChatResponse> {
     };
   }
 
-  // Single occupation resolved — pull grounded detail once, then route by intent (ADR-0005).
+  // Single occupation resolved — route by intent (ADR-0005). Wage needs no occupation detail.
   const occ = resolved.occupation;
-  const detail = await retrieval.getOccupationDetail(occ, { topN: 5 });
+  const intent = classifyIntent(message);
+  if (intent === "wage") return buildWage(occ);
 
-  if (classifyIntent(message) === "requirements") {
-    return buildRequirements(message, occ, detail);
-  }
+  const detail = await retrieval.getOccupationDetail(occ, { topN: 5 });
+  if (intent === "requirements") return buildRequirements(message, occ, detail);
   return buildExplore(message, occ, detail);
+}
+
+/** The O*NET occupation citation, kept visibly distinct from the BLS wage source (UC-7). */
+function onetCitation(occ: OccupationRef): Citation {
+  return { source: "ONET", label: "O*NET", occupationTitle: occ.title, onetSocCode: occ.onetSocCode };
+}
+
+function nextStepsForWage(): NextStep[] {
+  return [
+    { action: "explore", label: "What they do" },
+    { action: "requirements", label: "What it takes" },
+    { action: "related", label: "Careers like this" },
+  ];
+}
+
+/**
+ * UC-8: wages. BLUF median up front, ranges/percentiles on expand, the BLS OEWS source kept
+ * visibly distinct from the O*NET occupation (UC-7). When OEWS has no annual median for the
+ * occupation, it says so honestly and never estimates or invents a figure (UC-6).
+ */
+async function buildWage(occ: OccupationRef): Promise<ChatResponse> {
+  const wage = await getRetrieval().getWageDetail(occ.socCode);
+  const onet = onetCitation(occ);
+
+  if (!wage) {
+    return {
+      refused: false,
+      bluf: `I don't have a BLS wage figure for ${occ.title}.`,
+      sections: [
+        {
+          heading: "No annual wage on file",
+          body: `BLS OEWS doesn't publish an annual median wage that joins to ${occ.title} (O*NET-SOC ${occ.onetSocCode}). I won't estimate or invent one.`,
+        },
+      ],
+      citations: [onet],
+      nextSteps: nextStepsForWage(),
+    };
+  }
+
+  const dollars = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
+  const bluf = `Typical pay for ${occ.title}: about ${dollars(wage.annualMedian)}/year (median).`;
+
+  const rangeLines: string[] = [];
+  if (wage.annualPct10 != null && wage.annualPct90 != null) {
+    rangeLines.push(`• ${dollars(wage.annualPct10)}–${dollars(wage.annualPct90)}/year (10th–90th percentile)`);
+  }
+  if (wage.annualMean != null) rangeLines.push(`• ${dollars(wage.annualMean)}/year (mean)`);
+  if (wage.hourlyMedian != null) rangeLines.push(`• $${wage.hourlyMedian.toFixed(2)}/hour (median)`);
+
+  const sections: AnswerSection[] = [];
+  if (rangeLines.length) sections.push({ heading: "Pay range", body: rangeLines.join("\n") });
+  sections.push({
+    heading: "Source",
+    body: `Wage: ${wage.citation.label}. Occupation: O*NET (${occ.onetSocCode}). Employment outlook and regional pay are out of scope.`,
+  });
+
+  // Rendered DETERMINISTICALLY, never phrased by the model (ADR-0006). Wage is a hard figure
+  // and the one fact a user is most likely to want invented; letting the model reword the
+  // headline risks a silent digit drift with no verification, so the exact grounded number
+  // ships as-is. Dual citation, BLS first (the headline fact) then O*NET, kept distinct (UC-7).
+  return {
+    refused: false,
+    bluf,
+    sections,
+    citations: [wage.citation, onet],
+    nextSteps: nextStepsForWage(),
+  };
 }
 
 /** UC-1: what the occupation involves — tasks/activities/skills + wage, BLUF + chunked. */

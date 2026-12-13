@@ -40,6 +40,23 @@ export interface RelatedOccupation {
   jobZoneName: string | null;
 }
 
+/** Structured wage facts from BLS OEWS for one occupation (B5, UC-8). Never estimated. */
+export interface WageDetail {
+  /** Annual median wage (the BLUF figure). Always present — null means no usable row. */
+  annualMedian: number;
+  annualMean: number | null;
+  /** 10th and 90th percentile annual wages, for the range shown on expand. */
+  annualPct10: number | null;
+  annualPct90: number | null;
+  hourlyMedian: number | null;
+  /** OEWS release year, shown in the citation. */
+  year: string;
+  /** The BLS OEWS source row's occupation title (may differ from the O*NET title). */
+  sourceTitle: string;
+  /** The BLS OEWS citation these figures carry, kept distinct from O*NET (UC-7). */
+  citation: Citation;
+}
+
 /** One occupation's detail facets, chunk-ready (top-N + full) — B3. */
 export interface OccupationDetail {
   occupation: OccupationRef;
@@ -60,8 +77,10 @@ export interface RetrievalTools {
     occupation: OccupationRef,
     opts?: { facets?: string[]; topN?: number },
   ): Promise<OccupationDetail>;
-  /** Wage by SOC from BLS OEWS; null when there is no row (B5, never estimates). */
+  /** One-line median wage by SOC from BLS OEWS; null when there is no row (B5, never estimates). */
   getWage(socCode: string): Promise<GroundedRecord | null>;
+  /** Structured wage facts (median + range) by SOC; null when there is no usable row (UC-8). */
+  getWageDetail(socCode: string): Promise<WageDetail | null>;
   /** Whether a usable index is loaded. When false, the app refuses honestly (closed-RAG). */
   isReady(): boolean;
 }

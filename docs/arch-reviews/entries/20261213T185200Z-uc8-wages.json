@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-13T18:52:00Z",
+  "changeRef": "feat/uc8-wages",
+  "scope": "D3 (UC-8 Wages): deterministic 'wage' intent (ADR-0006), getWageDetail retrieval primitive (median + percentiles), buildWage answer with dual citation + no-estimate honesty. Stacked on feat/uc2-what-it-takes. Reviewed in fresh context (general-purpose subagent).",
+  "standard": "ADR-0004 (retrieval topology) + ADR-0005 (intent routing) + ADR-0006 (wage answer) + four-layer closed-RAG design.",
+  "verdict": "PASS after fixes — review returned 2 medium findings (0 high, 0 boundary/data/security break); both fixed and re-verified.",
+  "evidence": "npm run check:architecture PASS; tsc --noEmit exit 0; vitest 22/22 pass; build green. Grep battery over src/server/service + src/server/retrieval clean (no req/res/DOM, no server-only in src/shared, intent.ts imports only server-only, getWage derived from getWageDetail = single OEWS read).",
+  "matrix": {
+    "src/server/retrieval/contract.ts": { "boundary": "cleared (WageDetail is a retrieval type)", "ownership": "cleared (type-only, read-only)", "dependency": "cleared", "error-handling": "n/a" },
+    "src/server/retrieval/index.ts": { "boundary": "cleared", "ownership": "cleared (NullRetrieval.getWageDetail -> null)", "dependency": "cleared", "error-handling": "cleared (null is the honest default)" },
+    "src/server/retrieval/json-retrieval.ts": { "boundary": "cleared (facts in retrieval)", "ownership": "cleared (getWage derived from getWageDetail; single OEWS read)", "dependency": "cleared", "error-handling": "cleared (null on no-row/no-median)" },
+    "src/server/service/chat-service.ts": { "boundary": "cleared (answer shaping in service)", "ownership": "cleared (read-only citation list)", "dependency": "cleared", "error-handling": "F2 fixed (wage now deterministic, no model overwrite); null branch cleared" },
+    "src/server/service/intent.ts": { "boundary": "F1 fixed (title-colliding wage words excluded)", "ownership": "n/a", "dependency": "cleared (server-only only)", "error-handling": "n/a (pure)" }
+  },
+  "findings": [
+    {
+      "id": "F1", "question": "boundary/routing-correctness", "severity": "med", "file": "src/server/service/intent.ts",
+      "summary": "'compensation' and 'income' were both wage signals and O*NET occupation-title words, so questions about 'Compensation and Benefits Managers' / 'income tax preparers' misrouted to the wage journey and had the title word stripped from the resolver phrase.",
+      "resolution": "fixed — removed 'compensation' and 'income' from WAGE_SIGNALS and from occupationPhrase's wage-noun strip; added classify + occupationPhrase + end-to-end regression tests for the compensation-manager case."
+    },
+    {
+      "id": "F2", "question": "error-handling/closed-RAG-integrity", "severity": "med", "file": "src/server/service/chat-service.ts",
+      "summary": "buildWage routed the exact BLS dollar figure through the model, whose first line replaces the deterministic exact BLUF with no check the number survived — a silent digit-drift risk on the fact users most want invented.",
+      "resolution": "fixed — the wage answer is now rendered deterministically (no model phrasing); the exact grounded figure ships as-is. ADR-0006 updated to record this, making the no-fabrication guarantee hold for the shipping path."
+    }
+  ],
+  "clearedHighlights": [
+    "getWage derived from getWageDetail = single OEWS derivation (no duplicated read / mirrored total).",
+    "Dual-citation list [BLS OEWS, O*NET] built read-only; sources kept visibly distinct (UC-7).",
+    "No-figure branch (null getWageDetail) is honest and never estimates; O*NET citation only.",
+    "intent.ts imports only server-only; no HTTP/DOM in service/retrieval; src/shared client-safe."
+  ],
+  "mechanicalGate": "npm run check:architecture — PASS."
+}

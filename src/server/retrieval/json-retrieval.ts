@@ -7,6 +7,7 @@ import type {
   OccupationDetail,
   GroundedRecord,
   RelatedOccupation,
+  WageDetail,
 } from "./contract";
 import type { GraphData, OnetRecord, OewsRecord } from "./load";
 
@@ -174,15 +175,19 @@ export class JsonRetrieval implements RetrievalTools {
     };
   }
 
-  async getWage(socCode: string): Promise<GroundedRecord | null> {
+  async getWageDetail(socCode: string): Promise<WageDetail | null> {
     const soc7 = socCode.slice(0, 7);
     const row: OewsRecord | undefined = this.data.oewsBySoc7.get(soc7);
     if (!row || row.wages.annualMedianWage == null) return null;
     const year = this.data.oewsYear;
-    const median = row.wages.annualMedianWage.toLocaleString("en-US");
     return {
-      facet: "wage",
-      text: `Typical pay: about $${median}/year (median).`,
+      annualMedian: row.wages.annualMedianWage,
+      annualMean: row.wages.annualMeanWage ?? null,
+      annualPct10: row.wages.annualPct10 ?? null,
+      annualPct90: row.wages.annualPct90 ?? null,
+      hourlyMedian: row.wages.hourlyMedianWage ?? null,
+      year,
+      sourceTitle: row.occupationTitle,
       citation: {
         source: "BLS_OEWS",
         label: `BLS OEWS ${year}`,
@@ -190,6 +195,19 @@ export class JsonRetrieval implements RetrievalTools {
         onetSocCode: socCode,
         year,
       },
+    };
+  }
+
+  // The explore one-liner is derived from the structured detail, so there is a single wage
+  // derivation (the service's wage journey formats the ranges from getWageDetail directly).
+  async getWage(socCode: string): Promise<GroundedRecord | null> {
+    const detail = await this.getWageDetail(socCode);
+    if (!detail) return null;
+    const median = detail.annualMedian.toLocaleString("en-US");
+    return {
+      facet: "wage",
+      text: `Typical pay: about $${median}/year (median).`,
+      citation: detail.citation,
     };
   }
 
