@@ -4,7 +4,7 @@ import type { Citation } from "@/shared/types";
 // The MCP retrieval tool contract (board Epic B1). Every tool returns structured RECORDS
 // plus source provenance — never prose. The service layer assembles prompts only from what
 // these tools return (closed-RAG, ADR-0001/0003). The same contract is exposed in-process
-// on Vercel and, for parity, as a standalone MCP server (ADR-0003).
+// on Vercel and, for parity, as a standalone MCP server (ADR-0004).
 
 /** A resolved occupation reference carried through to citations (UC-7). */
 export interface OccupationRef {
@@ -32,10 +32,23 @@ export interface GroundedRecord {
   citation: Citation;
 }
 
+/** A related occupation carried with its education level, for lower-barrier suggestions (UC-2). */
+export interface RelatedOccupation {
+  occupation: OccupationRef;
+  /** O*NET Job Zone 1–5 (education/preparation level), or null if the graph has none. */
+  jobZone: number | null;
+  jobZoneName: string | null;
+}
+
 /** One occupation's detail facets, chunk-ready (top-N + full) — B3. */
 export interface OccupationDetail {
   occupation: OccupationRef;
+  /** O*NET Job Zone 1–5 for education-ceiling decisions (UC-2); null if absent. */
+  jobZone: number | null;
+  jobZoneName: string | null;
   records: GroundedRecord[];
+  /** Related occupations with their Job Zones, for lower-barrier alternatives (UC-2/UC-6). */
+  related: RelatedOccupation[];
 }
 
 /** The read-only retrieval surface. Implemented in-process over the generated index. */

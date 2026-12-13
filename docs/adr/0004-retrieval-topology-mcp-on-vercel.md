@@ -1,4 +1,4 @@
-# ADR 0003 — Serve the grounded graph on Vercel via an in-process retrieval module over the committed JSON projection
+# ADR 0004 — Serve the grounded graph on Vercel via an in-process retrieval module over the committed JSON projection
 
 - Status: Accepted
 - Date: 2026-12-13

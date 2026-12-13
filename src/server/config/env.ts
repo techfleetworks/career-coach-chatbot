@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 
-// Server-side-only environment access (ADR-0003, OWASP). Importing this from a client
+// Server-side-only environment access (ADR-0004, OWASP). Importing this from a client
 // component is a build error because of "server-only". Validation is lazy (at first use,
 // at runtime) so a missing key never breaks the build — only the request that needs it.
 
