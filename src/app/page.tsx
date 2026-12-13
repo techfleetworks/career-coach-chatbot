@@ -15,7 +15,8 @@ import {
   CircularProgress,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import type { ChatResponse, Citation, NextStep, Source } from "@/shared/types";
+import type { ChatResponse, NextStep } from "@/shared/types";
+import { Citations } from "@/app/components/Citations";
 
 interface Turn {
   role: "user" | "assistant";
@@ -29,19 +30,6 @@ const OPENING_MENU: NextStep[] = [
   { action: "What careers fit someone who likes helping people?", label: "Find a fit for me" },
   { action: "How much does a software developer make?", label: "Typical pay" },
 ];
-
-const SOURCE_COLOR: Record<Source, "primary" | "secondary" | "default"> = {
-  ONET: "primary",
-  BLS_OEWS: "secondary",
-  SPF: "default",
-};
-
-function CitationChip({ c }: { c: Citation }) {
-  const label = c.occupationTitle
-    ? `${c.label}: ${c.occupationTitle}${c.onetSocCode ? ` (${c.onetSocCode})` : ""}`
-    : c.label;
-  return <Chip size="small" variant="outlined" color={SOURCE_COLOR[c.source]} label={label} />;
-}
 
 function AssistantMessage({ r }: { r: ChatResponse }) {
   return (
@@ -61,16 +49,7 @@ function AssistantMessage({ r }: { r: ChatResponse }) {
           </AccordionDetails>
         </Accordion>
       ))}
-      {r.citations.length > 0 && (
-        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1.5 }}>
-          <Typography variant="caption" sx={{ alignSelf: "center" }}>
-            Sources:
-          </Typography>
-          {r.citations.map((c, i) => (
-            <CitationChip key={i} c={c} />
-          ))}
-        </Stack>
-      )}
+      <Citations citations={r.citations} />
     </Paper>
   );
 }

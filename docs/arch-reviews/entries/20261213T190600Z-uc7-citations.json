@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-13T19:06:00Z",
+  "changeRef": "feat/uc7-citations",
+  "scope": "D4 (UC-7 citation rendering): pure src/shared/citation.ts text helpers + src/app/components/Citations.tsx (source-distinct by color+icon+text, accessible), page.tsx refactored to use it. Reviewed in fresh context (general-purpose subagent).",
+  "standard": "ADR-0007 (citation rendering component) + the four-layer design (shared is client-safe) + UC-7.",
+  "verdict": "PASS — 0 blocking violations, 2 low notes (neither a regression; both accepted/deferred).",
+  "evidence": "npm run check:architecture PASS (exit 0); tsc --noEmit exit 0; vitest 28/28 pass; production build green. Grep battery clean: no server-only in src/shared; no @/server import in src/app components or src/shared (only route.ts, the boundary); Citations.tsx imports only react/MUI/@shared, so the client bundle cannot pull server-only/secrets.",
+  "matrix": {
+    "src/shared/citation.ts": { "boundary": "cleared (text only, no JSX)", "ownership": "cleared (sole text owner); low: BLS year dual-stored", "dependency": "cleared (type-only ./types, no server, no React)", "error-handling": "cleared (exhaustive Record<Source>; no unsafe access)" },
+    "src/app/components/Citations.tsx": { "boundary": "cleared (visual only; calls citationText for text)", "ownership": "cleared (sole color/icon owner)", "dependency": "cleared (react/MUI/@shared only)", "error-handling": "cleared (empty->null; Source maps exhaustive)" },
+    "src/app/page.tsx": { "boundary": "cleared (wiring only; inline chip deleted)", "ownership": "cleared (duplicate label template removed)", "dependency": "cleared (no new server import; boundary intact)", "error-handling": "n/a (no new error path)" }
+  },
+  "findings": [
+    {
+      "id": "L1", "question": "ownership", "severity": "low", "file": "src/shared/citation.ts",
+      "summary": "BLS data year is stored both in Citation.year and baked into the label ('BLS OEWS 2025'); only the label is rendered, so the year field is effectively unused for display and the two could drift.",
+      "resolution": "accepted/deferred — pre-existing (from D3/foundation), documented in ADR-0006/0007. The clean fix (make `year` the single owner and derive the display) ripples into merged D3 code and the wage 'Source' line, so it is out of scope for this UI change; left for a small follow-up."
+    },
+    {
+      "id": "L2", "question": "maintainability", "severity": "low", "file": "src/app/components/Citations.tsx",
+      "summary": "Array-index React keys on the citations list (and the pre-existing nextSteps list).",
+      "resolution": "accepted — lists are static and non-reordered; no action."
+    }
+  ],
+  "clearedHighlights": [
+    "Q3 (critical): client bundle cannot reach server-only/OpenRouter key — shared module is React-free and type-only; component imports only react/MUI/@shared.",
+    "Single source of truth for citation text (citationText); the duplicate label template in page.tsx was deleted, not left behind.",
+    "Source->color, Source->icon, Source->meta are all exhaustive Record<Source,...>, so an unstyled source is a compile error, not a runtime undefined.",
+    "Distinction is color + icon + text label + words-only aria-label (not color alone); SOC code and BLS year shown."
+  ],
+  "mechanicalGate": "npm run check:architecture — PASS (exit 0)."
+}
