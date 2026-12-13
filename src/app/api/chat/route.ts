@@ -1,0 +1,40 @@
+import { NextResponse } from "next/server";
+import { handleTurn } from "@/server/service/chat-service";
+
+// Chat API (board C1 entrypoint). Runs on the Node runtime because retrieval reads the
+// bundled JSON from disk. The OpenRouter key stays server-side. Errors are reported, never
+// swallowed (C3).
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function POST(req: Request): Promise<Response> {
+  let body: { message?: unknown };
+  try {
+    body = (await req.json()) as { message?: unknown };
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  const message = typeof body.message === "string" ? body.message : "";
+  if (!message.trim()) {
+    return NextResponse.json({ error: "message is required" }, { status: 400 });
+  }
+
+  // Input hardening (C4): bound the message length. Real per-client rate limiting is its own
+  // ticket (C4) and needs shared storage on serverless.
+  const maxChars = Number(process.env.MAX_MESSAGE_CHARS) || 2000;
+  if (message.length > maxChars) {
+    return NextResponse.json({ error: `message too long (max ${maxChars} characters)` }, { status: 413 });
+  }
+
+  try {
+    const result = await handleTurn(message);
+    return NextResponse.json(result);
+  } catch (err) {
+    console.error("chat turn failed", err);
+    return NextResponse.json(
+      { error: "The coach hit an unexpected error. Please try again." },
+      { status: 502 },
+    );
+  }
+}
