@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-13",
+  "changeRef": "feat/uc3-app-led-discovery",
+  "scope": [
+    "src/shared/types.ts",
+    "src/server/service/discovery.ts",
+    "src/server/service/chat-service.ts",
+    "src/server/service/intent.ts",
+    "src/app/api/chat/route.ts",
+    "src/app/page.tsx"
+  ],
+  "reviewMode": "fresh-context subagent (general-purpose), four-questions matrix over every changed code file",
+  "matrix": {
+    "src/shared/types.ts": {
+      "boundary": "cleared — wire types only (data)",
+      "ownership": "n/a — no logic",
+      "dependency": "cleared — no server-only, no @/server import (client-safe)",
+      "errorHandling": "n/a"
+    },
+    "src/server/service/discovery.ts": {
+      "boundary": "cleared — intake state-machine in the service layer",
+      "ownership": "cleared — no module-level mutable state; fresh per-turn profiles; no retrieval mutation (F2 low: conflict was shape-only validated)",
+      "dependency": "cleared — server-only; imports @/shared + retrieval contract only; no egress/DOM",
+      "errorHandling": "cleared — normalizeState prevents throws; relax loop terminates; narrowed flag prevents narrow loop (F3 low smell: restart via label)"
+    },
+    "src/server/service/chat-service.ts": {
+      "boundary": "cleared — thin pre-resolution discovery branch",
+      "ownership": "cleared",
+      "dependency": "cleared — server-only",
+      "errorHandling": "cleared — delegates"
+    },
+    "src/server/service/intent.ts": {
+      "boundary": "F1 med — discovery routed before occupation resolution; regex over-matched 'right for me'/'suits me'",
+      "ownership": "n/a — pure",
+      "dependency": "cleared — pure regex",
+      "errorHandling": "n/a"
+    },
+    "src/app/api/chat/route.ts": {
+      "boundary": "cleared — thin: parse → call → return",
+      "ownership": "cleared — passes opaque state, re-validated downstream",
+      "dependency": "cleared — imports type only",
+      "errorHandling": "cleared — try/catch reports"
+    },
+    "src/app/page.tsx": {
+      "boundary": "cleared — view only (F4 low: choices a11y announcement)",
+      "ownership": "cleared — echoes opaque state",
+      "dependency": "cleared — no @/server import",
+      "errorHandling": "cleared — degrades without choices"
+    }
+  },
+  "grepBattery": [
+    "rg -n 'server-only|@/server' src/shared -> only comments, no imports",
+    "rg -n '@/server' src/app/page.tsx src/app/components -> no matches (client bundle clean)",
+    "rg -n 'fetch\\(|gateway|request|response|document\\.|window\\.' src/server/service/discovery.ts -> no matches",
+    "rg -n 'fetch\\(|https?://|axios' src/server/service -> no matches (gateway is the only egress)",
+    "node scripts/check-architecture.mjs -> architecture gate: PASS (exit 0)"
+  ],
+  "findings": [
+    { "id": "F1", "question": "boundary/correctness", "severity": "med", "file": "src/server/service/intent.ts", "summary": "DISCOVERY_START matched 'right for me'/'suits me', hijacking named-occupation questions (e.g. 'Is a registered nurse right for me?') into the generic intake since discovery routes before resolution.", "resolution": "fixed — removed 'right for me'/'suits me' (and the broad fit-me phrasings); added negative tests for both" },
+    { "id": "F2", "question": "ownership/trust", "severity": "low", "file": "src/server/service/discovery.ts", "summary": "normalizeState validated conflict shape but not its values, so a tampered state could push an arbitrary string into the profile (degrades only the tamperer's own result).", "resolution": "fixed — conflict entries are now intersected with known interest tokens; regression test added" },
+    { "id": "F3", "question": "boundary/smell", "severity": "low", "file": "src/server/service/discovery.ts", "summary": "The shortlist 'Start over' restart works only because its label matches the isDiscoveryStart regex; the __restart__ action field is unread by the chip path — fragile implicit coupling.", "resolution": "pinned — test asserts the restart nextStep's label satisfies isDiscoveryStart, so a rename fails the suite" },
+    { "id": "F4", "question": "a11y", "severity": "low", "file": "src/app/page.tsx", "summary": "The choices button group rendered outside the aria-live region, so new choices weren't announced to screen readers (still keyboard-reachable).", "resolution": "fixed — choices group now aria-live=polite" }
+  ],
+  "mechanicalGate": "node scripts/check-architecture.mjs -> PASS (exit 0)",
+  "typecheck": "tsc --noEmit -> exit 0",
+  "tests": "vitest run -> 49 passed (uc3-discovery: 13)",
+  "verdict": "PASS — 4 findings (1 med, 3 low), none blocking; all 4 addressed (3 fixed, 1 pinned by test). Re-ran gates green."
+}

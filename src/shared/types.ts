@@ -43,9 +43,57 @@ export interface ChatResponse {
   citations: Citation[];
   /** Proposed next taps — always present so there is an obvious next step. */
   nextSteps: NextStep[];
+  /** Present on a guided-discovery turn: the state the client must echo back (UC-3). */
+  discovery?: DiscoveryState;
+  /** Tappable intake options for a discovery turn (choices, never a blank prompt) — UC-3. */
+  choices?: DiscoveryChoice[];
+}
+
+// ---- App-led discovery (UC-3) ----
+// A stateless guided intake: the server returns the next question with tappable choices plus the
+// state so far, and the client echoes that state back with the chosen answer. No server-side
+// session store, so the architecture stays stateless and the state is transient by construction
+// (privacy NFR: nothing persisted). The server re-validates every answer against the step's
+// allowed choices, so an edited wire state only changes the user's own result — no trust boundary.
+
+/** Where the guided intake is in its flow. */
+export type DiscoveryStep =
+  | "interests"
+  | "resolveInterest"
+  | "workStyles"
+  | "abilities"
+  | "reflect"
+  | "narrowSkills";
+
+/** The worker-characteristics picture built so far, in canonical O*NET element names. */
+export interface DiscoveryProfile {
+  interests: string[];
+  workStyles: string[];
+  abilities: string[];
+  skills: string[];
+}
+
+/** The snapshot the client echoes back each turn (state-on-the-wire). */
+export interface DiscoveryState {
+  step: DiscoveryStep;
+  profile: DiscoveryProfile;
+  /** Set once the shortlist has already been narrowed, so narrowing can't loop. */
+  narrowed?: boolean;
+  /** The two conflicting interests to choose between, during resolveInterest. */
+  conflict?: [string, string];
+}
+
+/** One tappable intake option — never a blank prompt (UC-3 interaction principle). */
+export interface DiscoveryChoice {
+  /** Canonical O*NET element name, or a control token (e.g. "__continue__", "__idk__"). */
+  value: string;
+  /** Friendly label shown on the button. */
+  label: string;
 }
 
 /** The request body the chat API accepts. */
 export interface ChatRequest {
   message: string;
+  /** Present while a guided-discovery intake is in flight (UC-3); echoed from the last response. */
+  discovery?: DiscoveryState;
 }
