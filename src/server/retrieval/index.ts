@@ -14,6 +14,7 @@ import type {
   IndustryRef,
   IndustrySeed,
   CareerPlan,
+  CompanyType,
 } from "./contract";
 import { loadGraph } from "./load";
 import { JsonRetrieval } from "./json-retrieval";
@@ -57,6 +58,9 @@ class NullRetrieval implements RetrievalTools {
   }
   getIndustrySeed(_slug: string): IndustrySeed | null {
     return null;
+  }
+  companyTypes(): CompanyType[] {
+    return [];
   }
   mapToBackground(_phrases: string[]): Background {
     return {};

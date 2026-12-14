@@ -17,6 +17,7 @@ import type {
   IndustrySeed,
   CareerPlan,
   SteppingStone,
+  CompanyType,
 } from "./contract";
 import type { GraphData, OnetRecord, OewsRecord } from "./load";
 
@@ -460,6 +461,18 @@ export class JsonRetrieval implements RetrievalTools {
       skills: [...entry.skills],
       citation: { source: "SPF", label: "Tech Fleet SPF" },
     };
+  }
+
+  // UC-10 work-settings journey: the SPF company types (operating models), SPF-cited (UC-7). These
+  // describe company TYPES, not employers, and carry no culture claim (D-8 / Work-Environment spike).
+  companyTypes(): CompanyType[] {
+    return this.data.companyTypes.map((c) => ({
+      slug: c.slug,
+      name: c.name,
+      keyDeliverables: [...c.keyDeliverables],
+      stakeholders: [...c.stakeholders],
+      citation: { source: "SPF", label: "Tech Fleet SPF" },
+    }));
   }
 
   // Translate SPF/plain-language skill phrases to an O*NET Background via the committed crosswalk

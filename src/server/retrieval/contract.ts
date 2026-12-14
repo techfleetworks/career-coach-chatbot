@@ -126,6 +126,23 @@ export interface IndustrySeed {
   citation: Citation;
 }
 
+/**
+ * One SPF company type (operating model) — In-house, Agency, Freelance & Consulting, Startup — with
+ * its key deliverables and stakeholders, for the work-settings journey (UC-10). SPF-cited, kept
+ * distinct from O*NET/BLS (UC-7). These describe company TYPES, never a specific employer, and carry
+ * no subjective culture claim (D-8 / Work-Environment spike).
+ */
+export interface CompanyType {
+  slug: string;
+  name: string;
+  /** What this operating model typically produces (SPF). */
+  keyDeliverables: string[];
+  /** Who you typically work with in this model (SPF). */
+  stakeholders: string[];
+  /** The SPF citation these facts carry (UC-7), kept distinct from O*NET/BLS. */
+  citation: Citation;
+}
+
 /** One occupation that shares characteristics with a background — a transferable move (UC-4). */
 export interface TransferMatch {
   occupation: OccupationRef;
@@ -210,6 +227,8 @@ export interface RetrievalTools {
   listIndustries(): IndustryRef[];
   /** The SPF transferable-skill seed for one industry, SPF-cited; null if unknown (UC-4). */
   getIndustrySeed(slug: string): IndustrySeed | null;
+  /** The SPF company types (operating models) for the work-settings journey (UC-10). SPF-cited. */
+  companyTypes(): CompanyType[];
   /**
    * Translate SPF/plain-language skill phrases to an O*NET `Background` via the committed
    * crosswalk (ADR-0010) — a deterministic translation, not a grounded fact. Phrases with no
