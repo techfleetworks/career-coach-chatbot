@@ -13,6 +13,7 @@ import type {
   MatchResult,
   IndustryRef,
   IndustrySeed,
+  CareerPlan,
 } from "./contract";
 import { loadGraph } from "./load";
 import { JsonRetrieval } from "./json-retrieval";
@@ -47,6 +48,9 @@ class NullRetrieval implements RetrievalTools {
   }
   async findTransferable(_background: Background): Promise<MatchResult<TransferMatch>> {
     return { kind: "zero", relaxable: [] };
+  }
+  async buildPlan(_background: Background, _targetSoc: string): Promise<CareerPlan | null> {
+    return null;
   }
   listIndustries(): IndustryRef[] {
     return [];

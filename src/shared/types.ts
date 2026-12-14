@@ -47,8 +47,16 @@ export interface ChatResponse {
   discovery?: DiscoveryState;
   /** Present on a transfer-journey turn: the state the client must echo back (UC-4). */
   transfer?: TransferState;
+  /** Present on a plan-journey turn: the state the client must echo back (UC-9). */
+  plan?: PlanState;
   /** Tappable intake options for a guided turn (choices, never a blank prompt) — UC-3/UC-4. */
   choices?: DiscoveryChoice[];
+  /**
+   * True when this turn also accepts a typed answer (not only tappable choices): the transfer
+   * past-title step and the plan goal step. The UI then echoes the journey state with typed input,
+   * so the free-text answer continues the journey instead of starting a fresh query (UC-4/UC-9).
+   */
+  acceptsText?: boolean;
 }
 
 // ---- App-led discovery (UC-3) ----
@@ -131,6 +139,43 @@ export interface TransferState {
   candidates?: TransferCandidate[];
 }
 
+// ---- App-led career plan (UC-9) ----
+// A third stateless journey (ADR-0011). It reuses the UC-4 background capture (a shared
+// background-intake), then captures a goal — a target occupation, or an embedded UC-3 discovery when
+// the user has none — and renders a grounded, transfer-first plan. State travels on the wire and is
+// re-validated server-side every turn, like discovery and transfer.
+
+/** Where the plan journey is in its flow. */
+export type PlanPhase = "capture" | "goal" | "discoverGoal" | "resolveTarget";
+
+/** A wire-safe background (plain arrays), structurally the retrieval `Background`. */
+export interface PlanBackground {
+  skills?: string[];
+  abilities?: string[];
+  knowledge?: string[];
+  /** O*NET-SOC code of a past occupation to seed from (role path). */
+  fromSocCode?: string;
+}
+
+/** The snapshot the client echoes back each plan turn (state-on-the-wire). */
+export interface PlanState {
+  phase: PlanPhase;
+  /** The shared background-capture sub-state, during the "capture" phase (same shape as UC-4). */
+  capture?: TransferState;
+  /** The captured background, carried once capture completes (goal / discoverGoal / resolveTarget). */
+  background?: PlanBackground;
+  /** Human description of the background, for the plan BLUFs. */
+  bgDescription?: string;
+  /** Title of the past occupation the background came from (role path). */
+  sourceTitle?: string;
+  /** The embedded UC-3 discovery sub-state, during the "discoverGoal" phase (goal-unknown fork). */
+  discovery?: DiscoveryState;
+  /** Target candidates to disambiguate (goal path, resolveTarget step). */
+  candidates?: TransferCandidate[];
+  /** A schooling ceiling the user stated with the goal, carried so the plan can stay honest (UC-2). */
+  goalCeiling?: { jobZone: number; phrase: string };
+}
+
 /** The request body the chat API accepts. */
 export interface ChatRequest {
   message: string;
@@ -138,4 +183,6 @@ export interface ChatRequest {
   discovery?: DiscoveryState;
   /** Present while a transfer journey is in flight (UC-4); echoed from the last response. */
   transfer?: TransferState;
+  /** Present while a plan journey is in flight (UC-9); echoed from the last response. */
+  plan?: PlanState;
 }

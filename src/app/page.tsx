@@ -15,7 +15,7 @@ import {
   CircularProgress,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import type { ChatResponse, NextStep, DiscoveryState, TransferState } from "@/shared/types";
+import type { ChatResponse, NextStep, DiscoveryState, TransferState, PlanState } from "@/shared/types";
 import { Citations } from "@/app/components/Citations";
 
 interface Turn {
@@ -29,6 +29,7 @@ const OPENING_MENU: NextStep[] = [
   { action: "What does it take to become a data scientist?", label: "What it takes" },
   { action: "Find careers that fit me", label: "Find a fit for me" },
   { action: "Use my background", label: "Use my background" },
+  { action: "Build a career plan", label: "Build a career plan" },
   { action: "How much does a software developer make?", label: "Typical pay" },
 ];
 
@@ -62,7 +63,7 @@ export default function Home() {
 
   async function send(
     message: string,
-    opts?: { discovery?: DiscoveryState; transfer?: TransferState; display?: string },
+    opts?: { discovery?: DiscoveryState; transfer?: TransferState; plan?: PlanState; display?: string },
   ) {
     const text = message.trim();
     if (!text || loading) return;
@@ -73,7 +74,7 @@ export default function Home() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, discovery: opts?.discovery, transfer: opts?.transfer }),
+        body: JSON.stringify({ message: text, discovery: opts?.discovery, transfer: opts?.transfer, plan: opts?.plan }),
       });
       const data = (await res.json()) as ChatResponse | { error: string };
       if ("error" in data) {
@@ -116,6 +117,9 @@ export default function Home() {
   const latestChoices = latest?.choices ?? [];
   const latestDiscovery = latest?.discovery;
   const latestTransfer = latest?.transfer;
+  const latestPlan = latest?.plan;
+  const latestAcceptsText = latest?.acceptsText ?? false;
+  const latestJourney = latestDiscovery || latestTransfer || latestPlan;
   const latestNextSteps = latest?.nextSteps ?? [];
 
   return (
@@ -183,7 +187,9 @@ export default function Home() {
               key={i}
               variant="outlined"
               size="small"
-              onClick={() => send(c.value, { discovery: latestDiscovery, transfer: latestTransfer, display: c.label })}
+              onClick={() =>
+                send(c.value, { discovery: latestDiscovery, transfer: latestTransfer, plan: latestPlan, display: c.label })
+              }
             >
               {c.label}
             </Button>
@@ -208,13 +214,14 @@ export default function Home() {
         component="form"
         onSubmit={(e) => {
           e.preventDefault();
-          // When a guided turn offers no choices to tap (the transfer past-title step), a typed
-          // answer must continue that journey, so echo its state. When choices ARE shown, typing
-          // bails to a fresh query, preserving the discovery UX.
+          // A typed answer continues the active journey when the turn accepts text (the transfer
+          // past-title step and the plan goal step — acceptsText), or when a guided turn offers no
+          // choices to tap. Otherwise (choices shown, no acceptsText) typing bails to a fresh query,
+          // preserving the discovery UX.
           send(
             input,
-            latestChoices.length === 0 && (latestTransfer || latestDiscovery)
-              ? { discovery: latestDiscovery, transfer: latestTransfer }
+            (latestAcceptsText || latestChoices.length === 0) && latestJourney
+              ? { discovery: latestDiscovery, transfer: latestTransfer, plan: latestPlan }
               : undefined,
           );
         }}

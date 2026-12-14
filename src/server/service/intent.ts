@@ -73,6 +73,17 @@ export function isTransferStart(message: string): boolean {
   return TRANSFER_START.test(message.toLowerCase());
 }
 
+// Signals that the user wants the UC-9 career-plan journey — "build a plan from my background to a
+// goal". "Build a career plan" is the opening-menu and results-chip label, so it must match here.
+// Kept disjoint from DISCOVERY_START and TRANSFER_START (and checked after both in chat-service).
+const PLAN_START =
+  /\b(build (me )?(a )?career plan|build (me )?a plan|career plan|make (me )?a (career )?plan|map (out )?(a|my) (career )?(plan|path)|plan my (career|path))\b/;
+
+/** True when the message asks the app to lead the UC-9 career-plan journey. */
+export function isPlanStart(message: string): boolean {
+  return PLAN_START.test(message.toLowerCase());
+}
+
 /**
  * Reduce a natural-language question to the occupation phrase the resolver should match, so an
  * embedded title ("what does it take to become a registered nurse") resolves like the bare title.

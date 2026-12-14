@@ -1,5 +1,5 @@
 import "server-only";
-import type { ChatResponse, Citation, NextStep, AnswerSection, DiscoveryState, TransferState } from "@/shared/types";
+import type { ChatResponse, Citation, NextStep, AnswerSection, DiscoveryState, TransferState, PlanState } from "@/shared/types";
 import { getRetrieval } from "@/server/retrieval";
 import type { GroundedRecord, OccupationRef, OccupationDetail } from "@/server/retrieval/contract";
 import { assembleContextOrRefuse } from "@/server/retrieval/grounding";
@@ -12,10 +12,12 @@ import {
   detectEducationCeiling,
   isDiscoveryStart,
   isTransferStart,
+  isPlanStart,
   JOB_ZONE_EDUCATION,
 } from "@/server/service/intent";
 import { startDiscovery, advanceDiscovery } from "@/server/service/discovery";
 import { startTransfer, advanceTransfer } from "@/server/service/transfer";
+import { startPlan, advancePlan } from "@/server/service/plan";
 
 // Service layer (board C). Orchestrates one closed-RAG turn: resolve → retrieve detail +
 // wage → ground-or-refuse → (optionally) phrase with the model. Never answers from model
@@ -98,6 +100,7 @@ export async function handleTurn(
   rawMessage: string,
   discovery?: DiscoveryState,
   transfer?: TransferState,
+  plan?: PlanState,
 ): Promise<ChatResponse> {
   const message = rawMessage.trim();
   const retrieval = getRetrieval();
@@ -109,12 +112,14 @@ export async function handleTurn(
     );
   }
 
-  // Guided journeys whose state travels on the wire (ADR-0009/0010). Routed before occupation
-  // resolution: they ask about the person/background, not a job title. An in-flight journey
-  // (state echoed back) continues; otherwise a start phrase opens one. Transfer's past-title step
-  // feeds a typed title through advanceTransfer, so the transfer state check must come first.
+  // Guided journeys whose state travels on the wire (ADR-0009/0010/0011). Routed before occupation
+  // resolution: they ask about the person/background, not a job title. An in-flight journey (state
+  // echoed back) continues; otherwise a start phrase opens one. The transfer/plan past-title and
+  // goal steps feed typed titles through advance*, so the in-flight state checks must come first.
+  if (plan) return advancePlan(plan, message);
   if (transfer) return advanceTransfer(transfer, message);
   if (discovery) return advanceDiscovery(discovery, message);
+  if (isPlanStart(message)) return startPlan();
   if (isTransferStart(message)) return startTransfer();
   if (isDiscoveryStart(message)) return startDiscovery();
 

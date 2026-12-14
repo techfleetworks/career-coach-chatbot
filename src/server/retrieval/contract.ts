@@ -137,6 +137,42 @@ export interface TransferMatch {
   citation: Citation;
 }
 
+/** One occupation that bridges a background and a target: it shares skills with both (UC-9). */
+export interface SteppingStone {
+  occupation: OccupationRef;
+  /** Elements this stone shares with the user's background. */
+  sharedWithYou: string[];
+  /** Elements this stone shares with the target occupation. */
+  sharedWithTarget: string[];
+  citation: Citation;
+}
+
+/**
+ * A grounded career plan from a background to a target occupation (B4/UC-9). Every field is derived
+ * from O*NET records — `transfers`/`gap` are the set intersection/difference of the two occupations'
+ * important elements, stepping stones share elements with both. Nothing is invented; the service
+ * renders it transfer-first and cites each part (UC-7). `related*` feed the UC-2 education-ceiling
+ * honesty (lower-barrier alternatives) when the user states a schooling limit.
+ */
+export interface CareerPlan {
+  target: OccupationRef;
+  targetJobZone: number | null;
+  targetJobZoneName: string | null;
+  /** Target's important elements the background already has — the "what transfers" lead. */
+  transfers: string[];
+  /** Target's important elements the background does not have yet — the gap to build. */
+  gap: string[];
+  /** The target's core tasks (where you're going). */
+  targetTasks: string[];
+  steppingStones: SteppingStone[];
+  /** The target's related occupations with Job Zones, for lower-barrier alternatives (UC-2). */
+  relatedTargets: RelatedOccupation[];
+  /** When the background came from a past occupation (role path): its title and O*NET citation. */
+  sourceTitle?: string;
+  sourceCitation?: Citation;
+  targetCitation: Citation;
+}
+
 /**
  * Match outcome with the signals the discovery journey (Epic E) uses: `ok` ranks a 3–5 shortlist;
  * `too_many` means the input was too broad to discriminate (narrow it); `zero` means nothing
@@ -164,6 +200,12 @@ export interface RetrievalTools {
   matchByProfile(profile: WorkerProfile): Promise<MatchResult<ProfileMatch>>;
   /** Find occupations that share skills/abilities/knowledge with a background (B4/UC-4). */
   findTransferable(background: Background): Promise<MatchResult<TransferMatch>>;
+  /**
+   * Build a grounded career plan from a background to a target occupation (B4/UC-9): what transfers,
+   * the gap, stepping-stone occupations, and the target's tasks/preparation — all from O*NET.
+   * Returns null when the target SOC is not in the projection (the journey recovers honestly).
+   */
+  buildPlan(background: Background, targetSoc: string): Promise<CareerPlan | null>;
   /** The SPF job industries a user can pick as a background (UC-4 industry path). */
   listIndustries(): IndustryRef[];
   /** The SPF transferable-skill seed for one industry, SPF-cited; null if unknown (UC-4). */
