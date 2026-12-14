@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-14T20:50:00Z",
+  "changeRef": "feat/uc6-scope",
+  "scope": [
+    "src/server/service/intent.ts",
+    "src/server/service/chat-service.ts",
+    "features/uc6-scope.feature",
+    "tests/uc6-scope.test.ts",
+    "docs/adr/0013-out-of-scope-routing.md"
+  ],
+  "reviewMethod": "fresh-context subagent (judge-arch), general-purpose on Opus",
+  "matrix": {
+    "src/server/service/intent.ts": {
+      "boundary": "cleared — pure scope detection (classifyOutOfScope, isOffTopic): regex + toLowerCase, no model/network/IO; correct layer, matches classifyIntent/isVagueInterest convention (lines 119-170)",
+      "ownership": "n/a — pure functions, no state, no stored facts; OutOfScopeKind is a local enum",
+      "dependency": "cleared — import \"server-only\" at top; grep battery shows no request/response/fetch/DOM; deterministic, no model (ADR-0005 held)",
+      "error-handling": "n/a — total functions returning a union/boolean; no throws/catches/async"
+    },
+    "src/server/service/chat-service.ts": {
+      "boundary": "cleared — routing in service handleTurn; nothing added to route.ts/page.tsx; outOfScopeRoute reuses refusal(); checked after journey-starts, before resolveOccupation",
+      "ownership": "cleared — all out-of-scope paths produce refusal() with citations:[]; no grounded fact; reuses MENU/refusal(); made-up-job emits only real resolved.closest titles",
+      "dependency": "cleared — no request/response/fetch introduced (grep); import \"server-only\" at top",
+      "error-handling": "cleared — every out-of-scope path ends on a concrete route (nextSteps defaults to MENU, non-empty); never a dead end; off-topic and made-up-job branches both route"
+    },
+    "features/uc6-scope.feature": { "all": "n/a — spec artifact; 7 scenarios encode UC-6 acceptance" },
+    "tests/uc6-scope.test.ts": { "all": "n/a — test artifact; 8 tests, all passing" }
+  },
+  "grepBattery": {
+    "rg -ni '(request|response|session|cookie|req\\.|res\\.|window|document|localStorage)' src/server/service src/server/retrieval": "hits are all the English words request/response in doc-comments; zero HTTP/session/DOM objects",
+    "rg -n 'fetch\\(|new Response|axios\\.' src/server/service src/server/retrieval": "no matches (exit 1)"
+  },
+  "invariants": {
+    "closed-rag-no-model-no-fabrication": "HELD (proven) — classifyOutOfScope returns before resolveOccupation and before any phraseOrGround/callModel path; every out-of-scope/off-topic/made-up-job response built by refusal() with citations:[]; made-up-job invents no tasks/skills/pay",
+    "adr-0005-model-never-routes": "HELD (proven) — classifyOutOfScope/isOffTopic are pure regex, deterministic, no model call",
+    "no-in-scope-swallowing": "HELD for core cases; 3 regex over-matches found (see findings) — all still route helpfully with citations:[], never break closed-RAG"
+  },
+  "findings": [
+    {
+      "question": "no-false-positive",
+      "severity": "med",
+      "file": "src/server/service/intent.ts",
+      "summary": "RESUME regex matched the verb 'resume' (resume my career / resume working), swallowing an in-scope career-restart question with the wrong 'I don't write resumes' framing",
+      "resolution": "FIXED — RESUME now requires document context (verb+resume, my/a/your resume, resume help/writing/..., or accented résumé); regression tests added for 'resume my career' -> null and 'write my resume' -> resume"
+    },
+    {
+      "question": "no-false-positive",
+      "severity": "low-med",
+      "file": "src/server/service/intent.ts",
+      "summary": "LIVE_JOBS alternative 'find (me )?...jobs?' matched 'find me a job that fits my skills' with no listing/location signal, contradicting the documented intent",
+      "resolution": "FIXED — dropped the broad find-job alternative; LIVE_JOBS now requires an explicit listing/location token (jobs in/near, openings, hiring, apply for a job, ...); 'find me nursing jobs in Dallas' still matches via 'jobs in'; regression test added"
+    },
+    {
+      "question": "no-false-positive",
+      "severity": "low",
+      "file": "src/server/service/intent.ts",
+      "summary": "EMPLOYER ('work for a hospital') and LEGAL ('eligible to work as a nurse') can catch a requirements-flavored question",
+      "resolution": "ACCEPTED (documented) — ADR-0013 records heuristic detectors whose false-positives still route helpfully with no fabrication; tightening risks misses. No change."
+    },
+    {
+      "question": "copy",
+      "severity": "low",
+      "file": "src/server/service/chat-service.ts",
+      "summary": "employer route says work-settings 'coming soon' while MENU has a live Compare-work-settings chip",
+      "resolution": "ACCEPTED — the chip awaits UC-10/F3; 'coming soon' copy is honest today; reconcile when F3 lands"
+    }
+  ],
+  "mechanicalGate": "npm run check:architecture -> architecture gate: PASS (exit 0); npx tsc --noEmit -> exit 0; npx vitest run -> 97/97 passed",
+  "verdict": "PASS — four-questions matrix observed clean with evidence; closed-RAG and deterministic-routing invariants proven held; 2 regex over-matches fixed, 2 heuristic edges accepted per ADR-0013"
+}
