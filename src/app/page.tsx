@@ -15,7 +15,7 @@ import {
   CircularProgress,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import type { ChatResponse, NextStep, DiscoveryState, TransferState, PlanState } from "@/shared/types";
+import type { ChatResponse, NextStep, DiscoveryState, TransferState, PlanState, ClarifyState } from "@/shared/types";
 import { Citations } from "@/app/components/Citations";
 
 interface Turn {
@@ -63,7 +63,13 @@ export default function Home() {
 
   async function send(
     message: string,
-    opts?: { discovery?: DiscoveryState; transfer?: TransferState; plan?: PlanState; display?: string },
+    opts?: {
+      discovery?: DiscoveryState;
+      transfer?: TransferState;
+      plan?: PlanState;
+      clarify?: ClarifyState;
+      display?: string;
+    },
   ) {
     const text = message.trim();
     if (!text || loading) return;
@@ -74,7 +80,13 @@ export default function Home() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, discovery: opts?.discovery, transfer: opts?.transfer, plan: opts?.plan }),
+        body: JSON.stringify({
+          message: text,
+          discovery: opts?.discovery,
+          transfer: opts?.transfer,
+          plan: opts?.plan,
+          clarify: opts?.clarify,
+        }),
       });
       const data = (await res.json()) as ChatResponse | { error: string };
       if ("error" in data) {
@@ -118,6 +130,7 @@ export default function Home() {
   const latestDiscovery = latest?.discovery;
   const latestTransfer = latest?.transfer;
   const latestPlan = latest?.plan;
+  const latestClarify = latest?.clarify;
   const latestAcceptsText = latest?.acceptsText ?? false;
   const latestJourney = latestDiscovery || latestTransfer || latestPlan;
   const latestNextSteps = latest?.nextSteps ?? [];
@@ -216,13 +229,16 @@ export default function Home() {
           e.preventDefault();
           // A typed answer continues the active journey when the turn accepts text (the transfer
           // past-title step and the plan goal step — acceptsText), or when a guided turn offers no
-          // choices to tap. Otherwise (choices shown, no acceptsText) typing bails to a fresh query,
-          // preserving the discovery UX.
+          // choices to tap. After a shortlist, a typed positional follow-up ("the second one") echoes
+          // the clarify state so it resolves against that shortlist (UC-5). Otherwise typing bails to
+          // a fresh query, preserving the discovery UX.
           send(
             input,
             (latestAcceptsText || latestChoices.length === 0) && latestJourney
               ? { discovery: latestDiscovery, transfer: latestTransfer, plan: latestPlan }
-              : undefined,
+              : latestClarify
+                ? { clarify: latestClarify }
+                : undefined,
           );
         }}
         sx={{ display: "flex", gap: 1, mt: 2 }}

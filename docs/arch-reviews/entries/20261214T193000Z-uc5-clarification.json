@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-14",
+  "changeRef": "feat/uc5-clarification",
+  "scope": [
+    "src/server/service/intent.ts",
+    "src/server/service/chat-service.ts",
+    "src/shared/types.ts",
+    "src/app/api/chat/route.ts",
+    "src/app/page.tsx",
+    "tests/uc5-clarification.test.ts"
+  ],
+  "reviewMode": "fresh-context subagent (general-purpose, Opus 4.8), four-questions matrix over every changed code file + grep battery + invariant checks (ADR-0005, stateless/privacy, closed-RAG, vague-ordering, ordinal-no-misfire)",
+  "matrix": {
+    "src/server/service/intent.ts": {
+      "boundary": "cleared — classifyIntents/isVagueInterest/resolveOrdinal are pure string/regex detectors in the intent module; no orchestration leaked",
+      "ownership": "cleared — local constants only; no shared mutable or duplicated state",
+      "dependency": "cleared — import 'server-only'; zero req/res/DOM/fetch (grep); no import cycle",
+      "errorHandling": "cleared — total functions; resolveOrdinal guards length<=0 and bounds every index; no throws/swallowed awaits"
+    },
+    "src/server/service/chat-service.ts": {
+      "boundary": "cleared — confirmPick/shortlistTurn/sequenceMulti/intentChip/followUpChips/buildForIntent all service-layer; handleTurn only routes; no view logic",
+      "ownership": "cleared — shortlist produced once in shortlistTurn from resolved.candidates, carried on the wire (not a server store); confirmPick re-emits the SAME shortlist; chip labels embed occ.title as transient routing text re-resolved next turn, not a persisted second copy",
+      "dependency": "cleared — server-only; plain data in/out; no req/res/session/fetch; buildForIntent uses the cached getRetrieval singleton",
+      "errorHandling": "cleared — clarify miss → normal resolve; none+vague → startDiscovery; none else → refusal(MENU); empty candidates → MENU; malformed clarify item → falls through (title guard); never dead-ends"
+    },
+    "src/shared/types.ts": {
+      "boundary": "cleared — type-only (ShortlistItem, ClarifyState, clarify? on ChatResponse/ChatRequest)",
+      "ownership": "cleared — ShortlistItem = {title, onetSocCode}, minimal projection, not a rival record",
+      "dependency": "cleared — grep: no server-only/@/server import; client-safe; mirrors the existing journey-state wire pattern",
+      "errorHandling": "n/a — type-only, no runtime path"
+    },
+    "src/app/api/chat/route.ts": {
+      "boundary": "cleared — parses clarify, shape-guards typeof==='object', passes to handleTurn; identical to existing discovery/transfer/plan params; request becomes plain data here",
+      "ownership": "n/a — pass-through, owns no data",
+      "dependency": "cleared — boundary holds the only Request/Response refs; service gets plain ClarifyState",
+      "errorHandling": "cleared — pre-existing try/catch (400 bad JSON; console.error + 502 report) wraps the new param; untrusted cast re-validated in the service"
+    },
+    "src/app/page.tsx": {
+      "boundary": "cleared — carries/echoes clarify; state plumbing only, mirrors the existing journey echo; no business rule",
+      "ownership": "cleared — reads latest?.clarify and echoes verbatim; does not author or mutate",
+      "dependency": "cleared — client component consuming a wire type; no server import",
+      "errorHandling": "cleared — existing {error} branch unchanged; React escapes bluf/body (no dangerouslySetInnerHTML), so a reflected title renders inert"
+    }
+  },
+  "grepBattery": [
+    "rg -n -i '(request|response|session|cookie|req\\.|res\\.|window|document|localStorage)' src/server/service src/server/retrieval -> 5 hits, all doc-comment prose ('...response', '...request'); ZERO code references. CLEAN",
+    "rg -n 'fetch\\(|new Response|axios\\.' src/server/service src/server/retrieval -> no matches. CLEAN (no network/HTTP in service or retrieval)",
+    "rg -n 'server-only|@/server' src/shared -> 2 hits, both the 'No server-only imports here' banner comments in citation.ts/types.ts. CLEAN",
+    "rg -n 'dangerouslySetInnerHTML|innerHTML' src/app -> no matches. CLEAN (reflected title renders inert)",
+    "ADR-0005 upheld: classifyIntents/isVagueInterest/resolveOrdinal are pure regex; vague->discovery and ordinal->confirm are if-branches BEFORE any model call; buildForIntent reaches callModel only after deterministic routing",
+    "stateless/privacy upheld: clarify rides the wire, no session store; re-validated each turn; a spoofed clarify cannot inject an ungrounded occupation (confirmPick only DISPLAYS the title and asks the user to tap; the tap re-runs resolveOccupation; a fabricated title -> none -> refusal)",
+    "closed-RAG upheld: no new path emits an ungrounded fact; sequenceMulti prepends only static INTENT_PHRASE + grounded occ.title and leaves the grounded answer untouched",
+    "isVagueInterest consulted only inside the resolveOccupation===none branch (so 'I want to be a nurse' resolves normally and is never swallowed); resolveOrdinal is $-anchored so 'first responders'/'3d artists' do not misfire",
+    "node scripts/check-architecture.mjs -> architecture gate: PASS (exit 0)"
+  ],
+  "findings": [],
+  "advisories": [
+    { "id": "ADVISORY-1", "question": "ownership", "severity": "info", "file": "src/server/service/chat-service.ts", "summary": "intentChip labels ('Pay for X' / 'What it takes to become X' / 'What X do') must round-trip through occupationPhrase+classifyIntent to re-route — an implicit chip<->classifier contract.", "resolution": "addressed — the chip test now asserts the pay and requirements chips RE-ROUTE to the same occupation AND intent (not just that labels contain the title)." },
+    { "id": "ADVISORY-2", "question": "error-handling", "severity": "info", "file": "src/server/service/chat-service.ts", "summary": "The clarify cast in route.ts validates only typeof==='object', not that shortlist items are well-formed; a malformed item could render 'You mean undefined?'. Consistent with the existing discovery/transfer/plan casts (not new drift).", "resolution": "addressed for the user-facing path — handleTurn now only confirms a shortlist item with a non-empty string title; a malformed/spoofed item falls through to a normal resolve. Hardening all four wire-state casts uniformly is left as a cross-cutting follow-up (C4 input hardening)." }
+  ],
+  "mechanicalGate": "node scripts/check-architecture.mjs -> PASS (exit 0). The regex gate does not mechanically assert the no-import-cycle, no-fabrication, or chip-routing invariants — verified here by grep + read + tests; full CI wiring + mutation test is board ticket H2.",
+  "typecheck": "tsc --noEmit -> exit 0 (re-run after advisory fixes)",
+  "tests": "vitest run -> 89 passed (uc5-clarification: 10 new; the other 79 unchanged = no regression from the occupation-carrying chip change)",
+  "build": "next build -> exit 0",
+  "verdict": "PASS — 20/20 cells (5 files x 4 questions) observed clean with re-runnable evidence; 0 violations; ADR-0005 (model never routes), stateless/privacy, and closed-RAG invariants upheld; no import cycle. Two info advisories, both addressed. No blocking findings."
+}

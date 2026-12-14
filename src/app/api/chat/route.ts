@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { handleTurn } from "@/server/service/chat-service";
 import { getMaxMessageChars } from "@/server/config/env";
-import type { DiscoveryState, TransferState, PlanState } from "@/shared/types";
+import type { DiscoveryState, TransferState, PlanState, ClarifyState } from "@/shared/types";
 
 // Chat API (board C1 entrypoint). Runs on the Node runtime because retrieval reads the
 // bundled JSON from disk. The OpenRouter key stays server-side. Errors are reported, never
@@ -10,9 +10,15 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request): Promise<Response> {
-  let body: { message?: unknown; discovery?: unknown; transfer?: unknown; plan?: unknown };
+  let body: { message?: unknown; discovery?: unknown; transfer?: unknown; plan?: unknown; clarify?: unknown };
   try {
-    body = (await req.json()) as { message?: unknown; discovery?: unknown; transfer?: unknown; plan?: unknown };
+    body = (await req.json()) as {
+      message?: unknown;
+      discovery?: unknown;
+      transfer?: unknown;
+      plan?: unknown;
+      clarify?: unknown;
+    };
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
@@ -34,6 +40,8 @@ export async function POST(req: Request): Promise<Response> {
       : undefined;
   const plan =
     body.plan && typeof body.plan === "object" ? (body.plan as PlanState) : undefined;
+  const clarify =
+    body.clarify && typeof body.clarify === "object" ? (body.clarify as ClarifyState) : undefined;
 
   // Input hardening (C4): bound the message length using the validated owner (env.ts). Real
   // per-client rate limiting is its own ticket (C4) and needs shared storage on serverless.
@@ -43,7 +51,7 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   try {
-    const result = await handleTurn(message, discovery, transfer, plan);
+    const result = await handleTurn(message, discovery, transfer, plan, clarify);
     return NextResponse.json(result);
   } catch (err) {
     console.error("chat turn failed", err);

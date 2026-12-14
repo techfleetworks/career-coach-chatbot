@@ -49,6 +49,25 @@ export function classifyIntent(message: string): Intent {
   return "explore";
 }
 
+// Explicit "what does this occupation involve" signals (UC-1). Only needed to DETECT explore as one
+// of several intents in a multi-intent message (UC-5 fork "several intents at once"); single-intent
+// routing still defaults to explore via classifyIntent, so these can stay deliberately narrow.
+const EXPLORE_SIGNALS = /\b(what does .* do|what do .* do|what'?s it like|day[- ]to[- ]day|involve|entail|tasks|responsibilities)\b/;
+
+/**
+ * All intents a single message signals, in canonical reading order (what they do → pay → what it
+ * takes). Used only to detect and sequence a MULTI-intent request (UC-5); returns [] or one intent
+ * for ordinary messages, where classifyIntent (precedence) still owns the route.
+ */
+export function classifyIntents(message: string): Intent[] {
+  const m = message.toLowerCase();
+  const found: Intent[] = [];
+  if (EXPLORE_SIGNALS.test(m)) found.push("explore");
+  if (WAGE_SIGNALS.test(m)) found.push("wage");
+  if (REQUIREMENT_SIGNALS.some((s) => m.includes(s))) found.push("requirements");
+  return found;
+}
+
 // Signals that the user wants the app to lead a discovery intake about the PERSON, not a specific
 // occupation (UC-3). "start over" re-enters the intake from a finished shortlist's chip. Matched by
 // word boundary so none mis-fires inside an occupation question.
@@ -82,6 +101,54 @@ const PLAN_START =
 /** True when the message asks the app to lead the UC-9 career-plan journey. */
 export function isPlanStart(message: string): boolean {
   return PLAN_START.test(message.toLowerCase());
+}
+
+// A vague interest or broad field rather than an occupation — "I want to work in tech", "I like
+// helping people", "something creative" (UC-5 forks 2 & 3). Consulted ONLY after occupation
+// resolution returns `none` (so "I want to be a nurse" resolves to the occupation and never reaches
+// here); a message that matches routes into UC-3 discovery instead of a dead-end refusal. A miss
+// degrades safely to the UC-6 menu, so this stays conservative.
+const VAGUE_INTEREST =
+  /\b(i (?:want|'?d like|would like|wanna|hope|wish|aim) to (?:work|be|get|go|do|help|make|build|create|design|find)|i (?:like|love|enjoy|prefer)\b|i'?m (?:interested in|good at|into|passionate about|drawn to)|interested in (?:tech|technology|healthcare|health care|business|finance|media|design|science|education|law|marketing|the arts|working)|work (?:in|with) (?:tech|technology|healthcare|health care|business|finance|media|design|science|education|law|marketing|the arts)|something (?:creative|hands[- ]on|with|that|in)|work(?:ing)? with my hands|help(?:ing)? people|good with people|make a difference|work outdoors)\b/;
+
+/** True when the message is a vague interest/broad field to fold into UC-3 discovery (UC-5). */
+export function isVagueInterest(message: string): boolean {
+  return VAGUE_INTEREST.test(message.toLowerCase());
+}
+
+const ORDINAL_WORDS: Record<string, number> = {
+  first: 1,
+  second: 2,
+  third: 3,
+  fourth: 4,
+  fifth: 5,
+  sixth: 6,
+};
+
+/**
+ * Resolve a positional follow-up ("the second one", "number 2", "#3", "2", "the last") to a
+ * zero-based index into a shortlist of `length`, or null when it isn't one (UC-5 context carry).
+ * The ordinal word / number must END a short message, so a new query that merely contains a number
+ * or the word "first" ("first responders", "tell me about 3d artists") does not misfire.
+ */
+export function resolveOrdinal(message: string, length: number): number | null {
+  if (length <= 0) return null;
+  const m = message.toLowerCase().trim().replace(/[?.!]+$/, "").trim();
+  if (/\b(?:the\s+)?last(?:\s+one)?$/.test(m)) return length - 1;
+  const word = m.match(/\b(first|second|third|fourth|fifth|sixth)(?:\s+one)?$/);
+  if (word && word[1]) {
+    const n = ORDINAL_WORDS[word[1]];
+    if (n != null) {
+      const idx = n - 1;
+      return idx < length ? idx : null;
+    }
+  }
+  const num = m.match(/(?:\b(?:number|option|no\.?)\s*|^#?)(\d+)$/);
+  if (num && num[1]) {
+    const idx = parseInt(num[1], 10) - 1;
+    return idx >= 0 && idx < length ? idx : null;
+  }
+  return null;
 }
 
 /**

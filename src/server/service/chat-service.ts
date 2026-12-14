@@ -1,5 +1,15 @@
 import "server-only";
-import type { ChatResponse, Citation, NextStep, AnswerSection, DiscoveryState, TransferState, PlanState } from "@/shared/types";
+import type {
+  ChatResponse,
+  Citation,
+  NextStep,
+  AnswerSection,
+  DiscoveryState,
+  TransferState,
+  PlanState,
+  ClarifyState,
+  ShortlistItem,
+} from "@/shared/types";
 import { getRetrieval } from "@/server/retrieval";
 import type { GroundedRecord, OccupationRef, OccupationDetail } from "@/server/retrieval/contract";
 import { assembleContextOrRefuse } from "@/server/retrieval/grounding";
@@ -7,13 +17,17 @@ import { callModel, GatewayError } from "@/server/gateway/openrouter";
 import { isGatewayConfigured } from "@/server/config/env";
 import {
   classifyIntent,
+  classifyIntents,
   occupationPhrase,
   detectLicensingQuestion,
   detectEducationCeiling,
   isDiscoveryStart,
   isTransferStart,
   isPlanStart,
+  isVagueInterest,
+  resolveOrdinal,
   JOB_ZONE_EDUCATION,
+  type Intent,
 } from "@/server/service/intent";
 import { startDiscovery, advanceDiscovery } from "@/server/service/discovery";
 import { startTransfer, advanceTransfer } from "@/server/service/transfer";
@@ -83,16 +97,8 @@ function renderGrounded(
     bluf: `${occ.title} — grounded summary below.`,
     sections,
     citations,
-    nextSteps: nextStepsFor(),
+    nextSteps: followUpChips(occ, "explore"),
   };
-}
-
-function nextStepsFor(): NextStep[] {
-  return [
-    { action: "requirements", label: "What it takes" },
-    { action: "pay", label: "Pay" },
-    { action: "related", label: "Careers like this" },
-  ];
 }
 
 /** Handle one user turn. Returns a structured, cited, closed-RAG response. */
@@ -101,6 +107,7 @@ export async function handleTurn(
   discovery?: DiscoveryState,
   transfer?: TransferState,
   plan?: PlanState,
+  clarify?: ClarifyState,
 ): Promise<ChatResponse> {
   const message = rawMessage.trim();
   const retrieval = getRetrieval();
@@ -123,9 +130,25 @@ export async function handleTurn(
   if (isTransferStart(message)) return startTransfer();
   if (isDiscoveryStart(message)) return startDiscovery();
 
+  // UC-5 context carry: a positional follow-up ("the second one") after a shortlist confirms which
+  // candidate it means before answering, instead of re-resolving the ordinal phrase to nothing. Not
+  // an ordinal → fall through, so a tapped title resolves normally and a new query starts fresh.
+  if (clarify?.shortlist?.length) {
+    const idx = resolveOrdinal(message, clarify.shortlist.length);
+    const pick = idx != null ? clarify.shortlist[idx] : undefined;
+    // Guard the client-echoed shortlist: only confirm a well-formed item (a non-empty title). A
+    // malformed/spoofed entry falls through to a normal resolve, never a "You mean undefined?" turn.
+    if (pick && typeof pick.title === "string" && pick.title.trim()) {
+      return confirmPick(pick, clarify.shortlist);
+    }
+  }
+
   const resolved = await retrieval.resolveOccupation(occupationPhrase(message));
 
   if (resolved.kind === "none") {
+    // UC-5: fold a vague interest / broad field into the nearest guided journey (UC-3) and continue,
+    // rather than a blank clarification. A miss falls through to the honest UC-6 menu — never a loop.
+    if (isVagueInterest(message)) return startDiscovery();
     const closest = resolved.closest.map((c) => c.title).join(", ");
     return refusal(
       "I couldn't find that in O*NET.",
@@ -134,39 +157,117 @@ export async function handleTurn(
   }
 
   if (resolved.kind === "many" || resolved.kind === "did_you_mean") {
-    const lead =
-      resolved.kind === "did_you_mean" ? "Did you mean one of these?" : "A few careers match — which one?";
-    const chips: NextStep[] = resolved.candidates.map((c) => ({ action: `select`, label: c.title }));
-    return {
-      refused: false,
-      bluf: lead,
-      sections: [],
-      citations: [],
-      nextSteps: chips.length ? chips : MENU,
-    };
+    return shortlistTurn(resolved.kind, resolved.candidates);
   }
 
-  // Single occupation resolved — route by intent (ADR-0005). Wage needs no occupation detail.
+  // Single occupation resolved — route by intent (ADR-0005). When the user packs several intents into
+  // one message (UC-5 "several intents at once"), the app sequences them: it answers the first in
+  // canonical reading order and offers the rest as chips, app-paced rather than a wall.
   const occ = resolved.occupation;
-  const intent = classifyIntent(message);
-  if (intent === "wage") return buildWage(occ);
+  const intents = classifyIntents(message);
+  const first = intents[0];
+  const multi = intents.length >= 2 && first != null;
+  const primary: Intent = multi && first ? first : classifyIntent(message);
+  const answer = await buildForIntent(primary, message, occ);
+  return multi ? sequenceMulti(answer, occ, intents) : answer;
+}
 
-  const detail = await retrieval.getOccupationDetail(occ, { topN: 5 });
+/** Route a single resolved occupation to the intent's builder (wage needs no occupation detail). */
+async function buildForIntent(
+  intent: Intent,
+  message: string,
+  occ: OccupationRef,
+): Promise<ChatResponse> {
+  if (intent === "wage") return buildWage(occ);
+  const detail = await getRetrieval().getOccupationDetail(occ, { topN: 5 });
   if (intent === "requirements") return buildRequirements(message, occ, detail);
   return buildExplore(message, occ, detail);
+}
+
+/**
+ * The one-title-many / did-you-mean pick-list (UC-5 forks 1 & 6). Numbered so a positional follow-up
+ * ("the second one") has a referent, with tappable chips (label = title → resolves on tap), and the
+ * shortlist carried on the wire so that follow-up resolves server-side without re-asking.
+ */
+function shortlistTurn(kind: "many" | "did_you_mean", candidates: OccupationRef[]): ChatResponse {
+  if (candidates.length === 0) {
+    return { refused: false, bluf: "A few careers match — which one?", sections: [], citations: [], nextSteps: MENU };
+  }
+  const lead = kind === "did_you_mean" ? "Did you mean one of these?" : "A few careers match — which one?";
+  const chips: NextStep[] = candidates.map((c) => ({ action: "select", label: c.title }));
+  const body = candidates.map((c, i) => `${i + 1}. ${c.title}`).join("\n");
+  return {
+    refused: false,
+    bluf: lead,
+    sections: [{ heading: "Pick one", body }],
+    citations: [],
+    nextSteps: chips,
+    clarify: { shortlist: candidates.map((c) => ({ title: c.title, onetSocCode: c.onetSocCode })) },
+  };
+}
+
+/**
+ * UC-5 context carry: confirm which shortlist occupation a positional follow-up means BEFORE
+ * answering — the app never guesses silently. Carries the shortlist again so a re-pick still works.
+ */
+function confirmPick(pick: ShortlistItem, shortlist: ShortlistItem[]): ChatResponse {
+  const chips: NextStep[] = shortlist.map((c) => ({ action: "select", label: c.title }));
+  return {
+    refused: false,
+    bluf: `You mean ${pick.title}?`,
+    sections: [{ heading: "Confirm", body: `Tap ${pick.title} to continue, or pick another below.` }],
+    citations: [],
+    nextSteps: chips,
+    clarify: { shortlist },
+  };
+}
+
+const INTENT_PHRASE: Record<Intent, string> = {
+  explore: "what they do",
+  wage: "pay",
+  requirements: "what it takes",
+};
+
+/**
+ * UC-5 "several intents at once": keep the first answer, but lead with a one-line sequence plan and
+ * offer the remaining intents as occupation-carrying chips — one step at a time, app-paced.
+ */
+function sequenceMulti(answer: ChatResponse, occ: OccupationRef, intents: Intent[]): ChatResponse {
+  const first = intents[0];
+  if (!first) return answer;
+  const plan = intents.map((i) => INTENT_PHRASE[i]).join(", then ");
+  const rest = intents.slice(1).map((i) => intentChip(i, occ));
+  return {
+    ...answer,
+    bluf: `I'll take ${occ.title} one step at a time — ${plan}. First, ${INTENT_PHRASE[first]}: ${answer.bluf}`,
+    nextSteps: rest.length ? rest : answer.nextSteps,
+  };
+}
+
+/**
+ * A next-step chip whose LABEL carries the occupation title, so a bare chip tap (the stateless UI
+ * sends only the label) routes back to the same occupation and intent — "context carries" (UC-5).
+ */
+function intentChip(intent: Intent, occ: OccupationRef): NextStep {
+  switch (intent) {
+    case "wage":
+      return { action: "pay", label: `Pay for ${occ.title}` };
+    case "requirements":
+      return { action: "requirements", label: `What it takes to become ${occ.title}` };
+    default:
+      return { action: "explore", label: `What ${occ.title} do` };
+  }
+}
+
+/** The other journeys' chips for this occupation, all occupation-carrying so none dead-ends (UC-5). */
+function followUpChips(occ: OccupationRef, current: Intent): NextStep[] {
+  const order: Intent[] = ["explore", "requirements", "wage"];
+  return order.filter((i) => i !== current).map((i) => intentChip(i, occ));
 }
 
 /** The O*NET occupation citation, kept visibly distinct from the BLS wage source (UC-7). */
 function onetCitation(occ: OccupationRef): Citation {
   return { source: "ONET", label: "O*NET", occupationTitle: occ.title, onetSocCode: occ.onetSocCode };
-}
-
-function nextStepsForWage(): NextStep[] {
-  return [
-    { action: "explore", label: "What they do" },
-    { action: "requirements", label: "What it takes" },
-    { action: "related", label: "Careers like this" },
-  ];
 }
 
 /**
@@ -189,7 +290,7 @@ async function buildWage(occ: OccupationRef): Promise<ChatResponse> {
         },
       ],
       citations: [onet],
-      nextSteps: nextStepsForWage(),
+      nextSteps: followUpChips(occ, "wage"),
     };
   }
 
@@ -219,7 +320,7 @@ async function buildWage(occ: OccupationRef): Promise<ChatResponse> {
     bluf,
     sections,
     citations: [wage.citation, onet],
-    nextSteps: nextStepsForWage(),
+    nextSteps: followUpChips(occ, "wage"),
   };
 }
 
@@ -241,7 +342,7 @@ async function buildExplore(
     );
   }
   const deterministic = renderGrounded(occ, records, grounded.citations);
-  return phraseOrGround(message, occ, grounded.context, grounded.citations, deterministic, nextStepsFor());
+  return phraseOrGround(message, occ, grounded.context, grounded.citations, deterministic, followUpChips(occ, "explore"));
 }
 
 const REQUIREMENT_HEADINGS: Record<string, string> = {
@@ -296,11 +397,7 @@ async function buildRequirements(
     bluf: `What it takes to become ${occ.title}:`,
     sections,
     citations: grounded.citations,
-    nextSteps: [
-      { action: "explore", label: "What they do" },
-      { action: "pay", label: "Pay" },
-      { action: "related", label: "Careers like this" },
-    ],
+    nextSteps: followUpChips(occ, "requirements"),
   };
 
   // Fold the honesty notes into the model context so phrasing keeps them (never invents a license).
