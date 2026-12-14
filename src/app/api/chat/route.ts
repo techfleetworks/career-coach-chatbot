@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { handleTurn } from "@/server/service/chat-service";
 import { getMaxMessageChars } from "@/server/config/env";
-import type { DiscoveryState } from "@/shared/types";
+import type { DiscoveryState, TransferState } from "@/shared/types";
 
 // Chat API (board C1 entrypoint). Runs on the Node runtime because retrieval reads the
 // bundled JSON from disk. The OpenRouter key stays server-side. Errors are reported, never
@@ -10,9 +10,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request): Promise<Response> {
-  let body: { message?: unknown; discovery?: unknown };
+  let body: { message?: unknown; discovery?: unknown; transfer?: unknown };
   try {
-    body = (await req.json()) as { message?: unknown; discovery?: unknown };
+    body = (await req.json()) as { message?: unknown; discovery?: unknown; transfer?: unknown };
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
@@ -22,11 +22,15 @@ export async function POST(req: Request): Promise<Response> {
     return NextResponse.json({ error: "message is required" }, { status: 400 });
   }
 
-  // The discovery state is client-echoed and untrusted; the service re-validates every field
-  // against the step's allowed choices (discovery.ts normalizeState), so pass it through as-is.
+  // The journey states are client-echoed and untrusted; each service re-validates every field
+  // against the step's allowed choices (normalizeState), so pass them through as-is.
   const discovery =
     body.discovery && typeof body.discovery === "object"
       ? (body.discovery as DiscoveryState)
+      : undefined;
+  const transfer =
+    body.transfer && typeof body.transfer === "object"
+      ? (body.transfer as TransferState)
       : undefined;
 
   // Input hardening (C4): bound the message length using the validated owner (env.ts). Real
@@ -37,7 +41,7 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   try {
-    const result = await handleTurn(message, discovery);
+    const result = await handleTurn(message, discovery, transfer);
     return NextResponse.json(result);
   } catch (err) {
     console.error("chat turn failed", err);

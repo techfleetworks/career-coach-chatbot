@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-14",
+  "changeRef": "feat/uc4-transfer-journey",
+  "scope": [
+    "src/server/service/transfer.ts",
+    "src/server/service/intent.ts",
+    "src/server/service/chat-service.ts",
+    "src/server/retrieval/contract.ts",
+    "src/server/retrieval/load.ts",
+    "src/server/retrieval/json-retrieval.ts",
+    "src/server/retrieval/index.ts",
+    "src/shared/types.ts",
+    "src/app/api/chat/route.ts",
+    "src/app/page.tsx",
+    "data/spf/skill-onet-crosswalk.json",
+    "tests/uc4-transfer.test.ts"
+  ],
+  "reviewMode": "fresh-context subagent (general-purpose, Opus 4.8), four-questions matrix over every changed file",
+  "matrix": {
+    "src/server/service/transfer.ts": {
+      "boundary": "cleared — UC-4 state-machine in the service layer; orchestrates mapToBackground→findTransferable only, no matching logic",
+      "ownership": "cleared — never reads JSON; getRetrieval() only; no module-level mutable state (low note 1: candidate.title echoed into own bluf, React-escaped, grounded results)",
+      "dependency": "cleared — server-only; imports @/shared + retrieval contract + sibling startDiscovery; no egress/DOM; no cycle",
+      "errorHandling": "cleared — normalizeState/safeArray/safeCandidates coerce untrusted wire; every zero/unknown path → recoveryTurn (UC-6); no swallowed errors"
+    },
+    "src/server/service/intent.ts": {
+      "boundary": "cleared — isTransferStart pure predicate, routed before resolution",
+      "ownership": "n/a — pure",
+      "dependency": "cleared — only import 'server-only'; TRANSFER_START disjoint from DISCOVERY_START and occupation questions",
+      "errorHandling": "n/a"
+    },
+    "src/server/service/chat-service.ts": {
+      "boundary": "cleared — thin pre-resolution transfer/discovery branch",
+      "ownership": "cleared",
+      "dependency": "cleared — server-only",
+      "errorHandling": "cleared — delegates; transfer checked first so a typed past-title routes to advanceTransfer"
+    },
+    "src/server/retrieval/contract.ts": {
+      "boundary": "cleared — interface only (IndustryRef/IndustrySeed + 3 tools)",
+      "ownership": "cleared — declares the retrieval surface that owns SPF/crosswalk reads",
+      "dependency": "cleared — type-only",
+      "errorHandling": "n/a"
+    },
+    "src/server/retrieval/load.ts": {
+      "boundary": "cleared — projection loader owns grounded-data reads",
+      "ownership": "cleared — crosswalk loaded once into GraphData.crosswalk; single source of truth",
+      "dependency": "cleared — node:fs read, no fetch/DOM",
+      "errorHandling": "cleared — loadSpf nested try/catch: console.error report + empty recover; degrades only transfer paths, not O*NET/wage (low note 2: crosswalk failure also empties industries — more honest, matches ADR-0010)"
+    },
+    "src/server/retrieval/json-retrieval.ts": {
+      "boundary": "cleared — Repository methods (listIndustries/getIndustrySeed/mapToBackground)",
+      "ownership": "cleared — reads GraphData only; SPF citation minted once in getIndustrySeed, kept distinct",
+      "dependency": "cleared — no egress/DOM",
+      "errorHandling": "cleared — unknown slug → null; unmapped phrase dropped → empty Background → honest zero"
+    },
+    "src/server/retrieval/index.ts": {
+      "boundary": "cleared — NullRetrieval honest no-data stubs",
+      "ownership": "cleared",
+      "dependency": "cleared",
+      "errorHandling": "cleared — returns empty/null (honest no-data), not swallowed failure"
+    },
+    "src/shared/types.ts": {
+      "boundary": "cleared — wire types only (data)",
+      "ownership": "n/a — no logic",
+      "dependency": "cleared — no server-only, no @/server import (client-safe)",
+      "errorHandling": "n/a"
+    },
+    "src/app/api/chat/route.ts": {
+      "boundary": "cleared — thin: parse untrusted transfer → call → return",
+      "ownership": "cleared — passes opaque state, re-validated downstream",
+      "dependency": "cleared — type-only import",
+      "errorHandling": "cleared — try/catch reports (502)"
+    },
+    "src/app/page.tsx": {
+      "boundary": "cleared — view only; opening-menu button + choice/chip render",
+      "ownership": "cleared — echoes opaque journey state",
+      "dependency": "cleared — no @/server import",
+      "errorHandling": "cleared — form echo guard fires only on zero-choice turns (no UC-3 regression)"
+    },
+    "data/spf/skill-onet-crosswalk.json": {
+      "boundary": "cleared — committed translation data (ADR-0010), consumed only by retrieval",
+      "ownership": "cleared — single source for SPF/plain→O*NET mapping",
+      "dependency": "n/a — data",
+      "errorHandling": "n/a"
+    },
+    "tests/uc4-transfer.test.ts": {
+      "boundary": "cleared — exercises all 3 paths + render branches + label↔router coupling",
+      "ownership": "n/a",
+      "dependency": "cleared",
+      "errorHandling": "cleared — asserts recovery, normalized wire state"
+    }
+  },
+  "grepBattery": [
+    "rg -nE 'next/server|req\\.|res\\.|request|response|session|cookie|fetch\\(|document\\.|window\\.|localStorage|process\\.env' src/server/service src/server/retrieval src/server/config -> only 'response'/'Reports' in comments + process.env in config/env.ts (config's own job); zero real HTTP/DOM/fetch in service/retrieval",
+    "grep -nE '^import' src/server/service/intent.ts -> only import 'server-only' (pure router preserved)",
+    "crosswalk subset check: all cw.map values vs projection (10 skills/47 abilities/33 knowledge) -> 0 values absent from projection (no invented element reaches the user)",
+    "industry-seed coverage: all 29 jobIndustries -> 0 industries whose entire seed is unmapped (no structurally guaranteed dead-end)",
+    "node scripts/check-architecture.mjs -> architecture gate: PASS (exit 0)"
+  ],
+  "findings": [
+    { "id": "N1", "question": "ownership/trust", "severity": "low", "file": "src/server/service/transfer.ts", "summary": "On the past-title path, TransferCandidate.title is client-echoed and reflected into the results/recovery bluf. It is the user's own session text, React-escaped (no XSS); shortlist occupations stay grounded and a forged socCode hits findTransferable's sourceNotFound → honest zero.", "resolution": "accepted — within ADR-0010's documented 'edited state only changes the user's own result' trust model. Optional future hardening: re-derive the display title from the resolved SOC." },
+    { "id": "N2", "question": "errorHandling", "severity": "low", "file": "src/server/retrieval/load.ts", "summary": "If spf-framework.json loads but the crosswalk throws, the catch discards the built industries and returns all-empty, disabling the industry pick-list too.", "resolution": "accepted — this is more honest: the industry path needs the crosswalk to complete or it dead-ends to recovery; matches ADR-0010's 'degrade only the industry/skills transfer paths'. No change." }
+  ],
+  "mechanicalGate": "node scripts/check-architecture.mjs -> PASS (exit 0)",
+  "typecheck": "tsc --noEmit -> exit 0",
+  "tests": "vitest run -> 64 passed (uc4-transfer: 15)",
+  "build": "next build -> exit 0",
+  "verdict": "PASS — 48/48 cells (12 files × 4 questions) observed clean with re-runnable evidence. 2 low/informational notes, both accepted as cleared within ADR-0010 and the trust model; neither a violation. No blocking findings."
+}

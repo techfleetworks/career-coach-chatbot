@@ -62,6 +62,17 @@ export function isDiscoveryStart(message: string): boolean {
   return DISCOVERY_START.test(message.toLowerCase());
 }
 
+// Signals that the user wants the UC-4 transfer journey — "where does my background carry over".
+// "Use my background" is the opening-menu and results-chip label, so it must match here. Kept
+// disjoint from DISCOVERY_START and from occupation questions (no bare "background" alone).
+const TRANSFER_START =
+  /\b(use (my|the) background|careers my background|background (i already have|transfers)|where (my|do my) skills (transfer|carry)|transfer my skills|skills transfer to|switch careers|change careers|career change|changing careers|change direction)\b/;
+
+/** True when the message asks the app to lead the UC-4 background-transfer journey. */
+export function isTransferStart(message: string): boolean {
+  return TRANSFER_START.test(message.toLowerCase());
+}
+
 /**
  * Reduce a natural-language question to the occupation phrase the resolver should match, so an
  * embedded title ("what does it take to become a registered nurse") resolves like the bare title.

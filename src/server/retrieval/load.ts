@@ -61,11 +61,78 @@ export interface TitleEntry {
   titleLower: string;
 }
 
+/** One SPF job industry, with its transferable-skill seed (UC-4). */
+export interface IndustryEntry {
+  slug: string;
+  name: string;
+  /** SPF transferable skills (technical + interpersonal, deduped, order preserved). */
+  skills: string[];
+}
+
+/** O*NET element names a skill phrase maps to, per facet (ADR-0010 crosswalk). */
+export interface CrosswalkEntry {
+  skills?: string[];
+  abilities?: string[];
+  knowledge?: string[];
+}
+
 export interface GraphData {
   bySoc: Map<string, OnetRecord>;
   titles: TitleEntry[];
   oewsBySoc7: Map<string, OewsRecord>;
   oewsYear: string;
+  /** SPF industries in display order (empty if SPF data is unavailable). */
+  industries: IndustryEntry[];
+  industryBySlug: Map<string, IndustryEntry>;
+  /** Lower-cased skill phrase → O*NET element names (empty if the crosswalk is unavailable). */
+  crosswalk: Map<string, CrosswalkEntry>;
+}
+
+interface SpfFramework {
+  jobIndustries?: {
+    slug: string;
+    name: string;
+    transferableTechnicalSkills?: string[];
+    transferableInterpersonalSkills?: string[];
+  }[];
+}
+
+/**
+ * Load the SPF industries and the skill→O*NET crosswalk (UC-4). Loaded in its OWN try/catch so a
+ * missing or corrupt SPF file degrades only the transfer industry/skills paths (honest recovery),
+ * never the O*NET/wage features. Reports the failure for operators, then returns empty structures.
+ */
+function loadSpf(): {
+  industries: IndustryEntry[];
+  industryBySlug: Map<string, IndustryEntry>;
+  crosswalk: Map<string, CrosswalkEntry>;
+} {
+  const industryBySlug = new Map<string, IndustryEntry>();
+  const crosswalk = new Map<string, CrosswalkEntry>();
+  const industries: IndustryEntry[] = [];
+  try {
+    const spf = readJson<SpfFramework>("spf", "spf-framework.json");
+    for (const ind of spf.jobIndustries ?? []) {
+      const skills = [
+        ...new Set([
+          ...(ind.transferableTechnicalSkills ?? []),
+          ...(ind.transferableInterpersonalSkills ?? []),
+        ]),
+      ];
+      const entry: IndustryEntry = { slug: ind.slug, name: ind.name, skills };
+      industries.push(entry);
+      industryBySlug.set(ind.slug, entry);
+    }
+
+    const cw = readJson<{ map?: Record<string, CrosswalkEntry> }>("spf", "skill-onet-crosswalk.json");
+    for (const [phrase, entry] of Object.entries(cw.map ?? {})) {
+      crosswalk.set(phrase.toLowerCase(), entry);
+    }
+  } catch (err) {
+    console.error("[retrieval] SPF/crosswalk unavailable — transfer industry/skills paths degraded:", err);
+    return { industries: [], industryBySlug: new Map(), crosswalk: new Map() };
+  }
+  return { industries, industryBySlug, crosswalk };
 }
 
 const DATA_DIR = join(process.cwd(), "data");
@@ -108,7 +175,8 @@ export function loadGraph(): GraphData | null {
     }
     const oewsYear = (oews.release?.match(/\d{4}/)?.[0]) ?? "2025";
 
-    cache = { bySoc, titles, oewsBySoc7, oewsYear };
+    const spf = loadSpf();
+    cache = { bySoc, titles, oewsBySoc7, oewsYear, ...spf };
     return cache;
   } catch (err) {
     // Recover (fall back to an honest no-data refusal) AND report: this is the app's single

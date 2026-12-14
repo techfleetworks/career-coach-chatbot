@@ -11,6 +11,8 @@ import type {
   Background,
   TransferMatch,
   MatchResult,
+  IndustryRef,
+  IndustrySeed,
 } from "./contract";
 import { loadGraph } from "./load";
 import { JsonRetrieval } from "./json-retrieval";
@@ -45,6 +47,15 @@ class NullRetrieval implements RetrievalTools {
   }
   async findTransferable(_background: Background): Promise<MatchResult<TransferMatch>> {
     return { kind: "zero", relaxable: [] };
+  }
+  listIndustries(): IndustryRef[] {
+    return [];
+  }
+  getIndustrySeed(_slug: string): IndustrySeed | null {
+    return null;
+  }
+  mapToBackground(_phrases: string[]): Background {
+    return {};
   }
 }
 

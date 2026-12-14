@@ -108,6 +108,24 @@ export interface Background {
   fromSocCode?: string;
 }
 
+/** An SPF job industry the user can pick as a background (UC-4 industry path). */
+export interface IndustryRef {
+  slug: string;
+  name: string;
+}
+
+/**
+ * The SPF transferable skills an industry seeds, for the user to confirm or edit before mapping
+ * (UC-4). The skills are SPF vocabulary (not O*NET); `mapToBackground` translates the kept ones.
+ */
+export interface IndustrySeed {
+  industry: IndustryRef;
+  /** SPF transferable skills (technical + interpersonal), deduped, order preserved. */
+  skills: string[];
+  /** The SPF citation these seeded skills carry (UC-7), kept distinct from O*NET/BLS. */
+  citation: Citation;
+}
+
 /** One occupation that shares characteristics with a background — a transferable move (UC-4). */
 export interface TransferMatch {
   occupation: OccupationRef;
@@ -146,6 +164,17 @@ export interface RetrievalTools {
   matchByProfile(profile: WorkerProfile): Promise<MatchResult<ProfileMatch>>;
   /** Find occupations that share skills/abilities/knowledge with a background (B4/UC-4). */
   findTransferable(background: Background): Promise<MatchResult<TransferMatch>>;
+  /** The SPF job industries a user can pick as a background (UC-4 industry path). */
+  listIndustries(): IndustryRef[];
+  /** The SPF transferable-skill seed for one industry, SPF-cited; null if unknown (UC-4). */
+  getIndustrySeed(slug: string): IndustrySeed | null;
+  /**
+   * Translate SPF/plain-language skill phrases to an O*NET `Background` via the committed
+   * crosswalk (ADR-0010) — a deterministic translation, not a grounded fact. Phrases with no
+   * O*NET equivalent in the projection are dropped, so an all-unmapped input yields an empty
+   * background (and `findTransferable` then returns an honest zero).
+   */
+  mapToBackground(phrases: string[]): Background;
   /** Whether a usable index is loaded. When false, the app refuses honestly (closed-RAG). */
   isReady(): boolean;
 }
