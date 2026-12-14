@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-14",
+  "changeRef": "feat/uc9-career-plan",
+  "scope": [
+    "src/server/service/background-intake.ts",
+    "src/server/service/plan.ts",
+    "src/server/service/transfer.ts",
+    "src/server/service/intent.ts",
+    "src/server/service/chat-service.ts",
+    "src/server/retrieval/contract.ts",
+    "src/server/retrieval/json-retrieval.ts",
+    "src/server/retrieval/index.ts",
+    "src/shared/types.ts",
+    "src/app/api/chat/route.ts",
+    "src/app/page.tsx",
+    "tests/uc9-plan.test.ts"
+  ],
+  "reviewMode": "fresh-context subagent (general-purpose, Opus 4.8), four-questions matrix over every changed file + grep battery + import-cycle proof",
+  "matrix": {
+    "src/server/service/background-intake.ts": {
+      "boundary": "cleared — pure capture state-machine; returns neutral CaptureTurn/CaptureOutcome, callers own wire-wrapping",
+      "ownership": "cleared — the single capture implementation now shared by UC-4 and UC-9 (the dedup ADR-0011 mandates); no mirrored state",
+      "dependency": "cleared — server-only; imports only @/shared + retrieval; LEAF (imports neither transfer nor plan)",
+      "errorHandling": "cleared — every no-match → recovery() with tappable controls; listIndustries() empty degrades honestly; no swallow"
+    },
+    "src/server/service/plan.ts": {
+      "boundary": "cleared — plan computation delegated to retrieval.buildPlan; renderPlan is pure formatting",
+      "ownership": "cleared — background carried as wire state, re-validated server-side (normalizePlan/safeBackground/safeCeiling); delegates capture (FINDING-2 safeArray dup, fixed)",
+      "dependency": "cleared — one-way reuse of discovery.ts + leaf background-intake.ts; no req/res/window; no cycle",
+      "errorHandling": "cleared — buildPlan null → goalTurn recovery; discovery-no-fit → goal recovery (bg preserved); unresolved goal → re-ask (FINDING-3 dangling clause, fixed)"
+    },
+    "src/server/retrieval/json-retrieval.ts": {
+      "boundary": "cleared — grounded set-logic (intersection/difference/stepping-stones) in the retrieval layer that owns the graph (ADR-0004)",
+      "ownership": "FINDING-1 (fixed) — related-occupation projection was duplicated between getOccupationDetail and buildPlan; extracted to a shared private helper",
+      "dependency": "cleared — server-only, no HTTP/DOM",
+      "errorHandling": "cleared — returns null on absent target SOC (handled upstream)",
+      "closedRag": "cleared with evidence — every element name shown is a filtered subset of the target's/stone's own factNames; the untrusted background is only a filter predicate, never rendered as a fact; spoofed SOC → null → honest recovery; spoofed title only in an error string, never a fact"
+    },
+    "src/server/retrieval/contract.ts": {
+      "boundary": "n/a — type-only (CareerPlan, SteppingStone, buildPlan signature)",
+      "ownership": "n/a",
+      "dependency": "cleared — type-only",
+      "errorHandling": "cleared — buildPlan returns CareerPlan | null (honest-absence contract documented)"
+    },
+    "src/server/retrieval/index.ts": {
+      "boundary": "n/a — stub parity",
+      "ownership": "n/a",
+      "dependency": "cleared",
+      "errorHandling": "cleared — NullRetrieval.buildPlan returns null (no-data deployment refuses honestly)"
+    },
+    "src/server/service/transfer.ts": {
+      "boundary": "cleared — thin consumer of background-intake; owns only the UC-4 ending (findTransferable + renderTransfer)",
+      "ownership": "cleared — UC-4 output unchanged (regression suite 15/15 green)",
+      "dependency": "cleared — leaf import, no cycle",
+      "errorHandling": "cleared — zero-result → recoveryShortlist, never a dead end"
+    },
+    "src/server/service/intent.ts": {
+      "boundary": "cleared — PLAN_START is a pure regex, disjoint from discovery/transfer, checked after both",
+      "ownership": "n/a — pure",
+      "dependency": "cleared — only import 'server-only'; no fetch/model/retrieval (ADR-0005: model never routes)",
+      "errorHandling": "n/a"
+    },
+    "src/server/service/chat-service.ts": {
+      "boundary": "cleared — in-flight plan state checked first, then isPlanStart after transfer/discovery (matches ADR-0011)",
+      "ownership": "n/a",
+      "dependency": "cleared — server-only",
+      "errorHandling": "cleared — unchanged refusal/recover paths; delegates"
+    },
+    "src/app/api/chat/route.ts": {
+      "boundary": "cleared — parses body, bounds length, delegates; no business logic; untrusted plan passed through (re-validated in service)",
+      "ownership": "cleared — passes opaque state",
+      "dependency": "cleared — HTTP stops at the boundary; plain data flows inward",
+      "errorHandling": "cleared — bad JSON → 400, over-length → 413, thrown → console.error + 502 (report)"
+    },
+    "src/app/page.tsx": {
+      "boundary": "cleared — view only; echoes latestPlan/acceptsText, no decisions",
+      "ownership": "cleared — echoes opaque journey state",
+      "dependency": "cleared — no @/server import",
+      "errorHandling": "cleared — fetch error and {error} payload both reported; React escapes echoed text; a11y preserved (aria-live, role=group, labelled input)"
+    },
+    "src/shared/types.ts": {
+      "boundary": "n/a — wire contract",
+      "ownership": "n/a",
+      "dependency": "cleared — client-safe, no server-only / @server import",
+      "errorHandling": "n/a"
+    },
+    "tests/uc9-plan.test.ts": {
+      "boundary": "cleared — exercises capture reuse, goal resolution, embedded-discovery fork, buildPlan set logic, renderPlan ordering/citations/Job-Zone honesty",
+      "ownership": "n/a",
+      "dependency": "cleared",
+      "errorHandling": "cleared — asserts honest recovery + normalized wire state"
+    }
+  },
+  "grepBattery": [
+    "rg -n -i '(request|response|session|cookie|req\\.|res\\.|window|document|localStorage)' src/server/service src/server/retrieval -> 4 hits, all the word 'response' in JSDoc about the ChatResponse wire object; no HTTP/DOM primitive. CLEAN",
+    "rg -n 'fetch\\(|new Response|axios\\.' src/server/service src/server/retrieval -> no matches. CLEAN (gateway is the only egress)",
+    "rg -n 'server-only|@/server' src/shared -> only the 'No server-only import' boundary comments in types.ts/citation.ts. CLEAN",
+    "import-cycle proof: background-intake imports neither transfer nor plan (LEAF); transfer.ts !import plan; plan.ts !import transfer; plan.ts -> discovery.ts one-way. NO CYCLE",
+    "closed-RAG: transfers/gap are filtered subsets of factNames(target.important*); steppingStones.sharedWith* filtered from each stone's own factNames; untrusted background is a filter predicate only, never rendered. 0 fabrication paths",
+    "node scripts/check-architecture.mjs -> architecture gate: PASS (exit 0)"
+  ],
+  "findings": [
+    { "id": "FINDING-1", "question": "ownership", "severity": "low", "file": "src/server/retrieval/json-retrieval.ts", "summary": "The related-occupation projection (map over rec.relatedOccupation → RelatedOccupation with bySoc Job Zones) was duplicated verbatim between getOccupationDetail and buildPlan — a second way to do one derivation that could drift (a future jobZone-fallback fix landing in one only).", "resolution": "fixed — extracted a private relatedOccupations(rec) helper; both call sites use it (one derivation)." },
+    { "id": "FINDING-2", "question": "dependency", "severity": "low", "file": "src/server/service/plan.ts", "summary": "safeArray was re-declared in plan.ts identical to the one in background-intake.ts (safeCandidates/normalizeCapture were already imported from there) — a copy of a shared coercion helper.", "resolution": "fixed — safeArray is now exported from background-intake.ts and imported by plan.ts; the local copy is removed." },
+    { "id": "FINDING-3", "question": "error-handling", "severity": "low", "file": "src/server/service/plan.ts", "summary": "renderPlan's empty-transfers body said 'the stepping-stone roles below bridge that gap', but if the background is empty (all phrases unmapped) steppingStones is also empty, leaving a dangling reference. Latent (data guards it: cards/SPF/role SOC are all crosswalk-mapped), not live.", "resolution": "fixed — the stepping-stones clause is now gated on plan.steppingStones.length; an empty-both case points at the gap instead." }
+  ],
+  "mechanicalGate": "node scripts/check-architecture.mjs -> PASS (exit 0). Note: the regex gate does not mechanically assert the no-import-cycle or no-fabrication invariants — verified here by grep + read; full CI wiring + mutation test is board ticket H2 (an arch-encode rule could pin the leaf/cycle invariant).",
+  "typecheck": "tsc --noEmit -> exit 0 (re-run after fixes)",
+  "tests": "vitest run -> 79 passed (uc9-plan: 15; uc4-transfer: 15 unchanged = extraction regression guard)",
+  "build": "next build -> exit 0",
+  "verdict": "PASS — 48/48 cells (12 files × 4 questions) observed clean with re-runnable evidence; closed-RAG integrity proven (0 fabrication paths); no import cycle; UC-4 output unchanged. 3 low/non-blocking findings, all FIXED (and re-run green). No blocking findings."
+}
