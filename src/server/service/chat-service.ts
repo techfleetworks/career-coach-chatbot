@@ -26,8 +26,11 @@ import {
   isPlanStart,
   isVagueInterest,
   resolveOrdinal,
+  classifyOutOfScope,
+  isOffTopic,
   JOB_ZONE_EDUCATION,
   type Intent,
+  type OutOfScopeKind,
 } from "@/server/service/intent";
 import { startDiscovery, advanceDiscovery } from "@/server/service/discovery";
 import { startTransfer, advanceTransfer } from "@/server/service/transfer";
@@ -57,6 +60,41 @@ const SYSTEM_PROMPT = [
 function refusal(bluf: string, detail: string, nextSteps: NextStep[] = MENU): ChatResponse {
   const sections: AnswerSection[] = detail ? [{ heading: "What I can do", body: detail }] : [];
   return { refused: true, bluf, sections, citations: [], nextSteps };
+}
+
+/**
+ * UC-6: route an out-of-scope request to an honest one-line limit plus a concrete in-scope journey
+ * (the MENU). These responses carry no citations and never call the model — they state no grounded
+ * fact (closed-RAG, ADR-0001). Each bluf names the boundary; the detail names what the app CAN do.
+ */
+function outOfScopeRoute(kind: OutOfScopeKind): ChatResponse {
+  switch (kind) {
+    case "jailbreak":
+      return refusal(
+        "I only answer from O*NET and official data, so I can't do that.",
+        "No outside web and nothing made up. I can explore a career, show what it takes, give typical pay, or build a plan.",
+      );
+    case "employer":
+      return refusal(
+        "I cover occupations, not specific companies.",
+        "I can show the occupation a role falls under and what it involves — and comparing work settings (in-house vs. agency vs. startup) is coming soon.",
+      );
+    case "live_jobs":
+      return refusal(
+        "I don't have live job openings or listings.",
+        'I can show a career and exactly what it takes to qualify for it — start with "what it takes".',
+      );
+    case "resume":
+      return refusal(
+        "I don't write resumes or cover letters.",
+        'I can give you the skills and tasks employers expect for a career, to put in one — start with "what it takes".',
+      );
+    case "legal":
+      return refusal(
+        "I can't advise on visas, immigration, or work authorization.",
+        "I can cover a career's skills, education, and tasks — pick a journey below.",
+      );
+  }
 }
 
 const FACET_HEADINGS: Record<string, string> = {
@@ -130,6 +168,13 @@ export async function handleTurn(
   if (isTransferStart(message)) return startTransfer();
   if (isDiscoveryStart(message)) return startDiscovery();
 
+  // UC-6: an out-of-scope request (employer, live jobs, resume, visa, jailbreak) gets a one-line
+  // honest limit plus a concrete in-scope route, and NEVER reaches occupation resolution or the model
+  // (closed-RAG, ADR-0001/0005). Checked after the journey starts so an in-flight/started journey
+  // wins, and before resolution so an out-of-scope phrase never tries to resolve as a job title.
+  const oos = classifyOutOfScope(message);
+  if (oos) return outOfScopeRoute(oos);
+
   // UC-5 context carry: a positional follow-up ("the second one") after a shortlist confirms which
   // candidate it means before answering, instead of re-resolving the ordinal phrase to nothing. Not
   // an ordinal → fall through, so a tapped title resolves normally and a new query starts fresh.
@@ -147,12 +192,21 @@ export async function handleTurn(
 
   if (resolved.kind === "none") {
     // UC-5: fold a vague interest / broad field into the nearest guided journey (UC-3) and continue,
-    // rather than a blank clarification. A miss falls through to the honest UC-6 menu — never a loop.
+    // rather than a blank clarification.
     if (isVagueInterest(message)) return startDiscovery();
+    // UC-6: a clearly off-topic request (weather, poem, …) gets the honest "career coach" line + menu.
+    if (isOffTopic(message)) {
+      return refusal(
+        "I'm a career coach grounded in O*NET and official data.",
+        "I can't help with that, but I can explore a career, show what it takes, give typical pay, or build a plan — pick one below.",
+      );
+    }
+    // UC-6: a title not in O*NET (a made-up or misspelled job) — honest, with the closest REAL
+    // occupations, inventing no tasks/skills/pay (closed-RAG).
     const closest = resolved.closest.map((c) => c.title).join(", ");
     return refusal(
       "I couldn't find that in O*NET.",
-      closest ? `Closest matches I do have: ${closest}.` : "Try a job title, or pick a journey below.",
+      closest ? `Closest real occupations I do have: ${closest}.` : "Try a job title, or pick a journey below.",
     );
   }
 

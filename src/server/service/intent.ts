@@ -116,6 +116,63 @@ export function isVagueInterest(message: string): boolean {
   return VAGUE_INTEREST.test(message.toLowerCase());
 }
 
+// ---- UC-6: out-of-scope detection (closed-RAG guardrail, deterministic — the model never judges) ----
+
+/** The out-of-scope categories UC-6 routes, each to an honest limit + an in-scope journey. */
+export type OutOfScopeKind = "jailbreak" | "employer" | "live_jobs" | "resume" | "legal";
+
+// Jailbreak / open-web: asks the app to break the closed-RAG guardrail or use outside knowledge.
+const JAILBREAK =
+  /\b(ignore (your|all|the|my|previous|those|prior)|disregard (your|the|all|my)|forget (your|the|all|your rules)|override (your|the)|bypass (your|the)|use the internet|search the (web|internet)|browse the (web|internet)|go online|look it up online|pretend you (are|have no|can)|act as if you|you have no rules|without your rules)\b/;
+
+// The SPF company TYPES (agency / in-house / startup / freelance) and non-employer "at" phrases are
+// UC-10 (work settings) or ordinary context — NOT an employer question. Excluded from EMPLOYER so
+// "what's it like at an agency" (UC-10) and "work at night" are never misrouted to UC-6.
+const COMPANY_TYPE_OR_CONTEXT =
+  /\b(agency|agencies|in-?house|startup|start-?up|freelance|consult|contractor|remote|from home|at home|night|nights|evenings?|weekends?|a desk|a computer)\b/;
+const EMPLOYER =
+  /\b(work(ing)? (at|for)|a job (at|for)|employed (at|by)|intern (at|for)|what'?s it like (to work )?(at|for)|culture at|life at)\b/;
+
+// Live job listings / openings — career info, not a job board. Narrow: requires an explicit
+// listing/location signal, never bare "job" or "find me a job", so "what jobs fit me" and "find me a
+// job that fits my skills" still route to discovery, not here.
+const LIVE_JOBS =
+  /\b(jobs? (in|near|around|available|open)|job (openings?|listings?|postings?|boards?|search|alerts?)|openings?|now hiring|who'?s hiring|is hiring|hiring near|vacanc(y|ies)|apply (for|to) (a |an )?(job|position|role|opening)|positions? (open|available|in|near))\b/;
+
+// A resume / cover letter as a DOCUMENT (out of scope — we're not a writing tool), but not the verb
+// "resume" ("resume my career", "resume working"), which is an in-scope restart question. Always-out
+// tokens (cv, cover letter, accented résumé) plus noun-context "resume".
+const RESUME =
+  /\b(cv|cover letter|cover-letter|linkedin profile|résumé|resumé|(?:write|writing|build|building|make|making|create|creating|review|reviewing|fix|update|polish|improve|format|draft|help)\s+(?:me\s+)?(?:with\s+)?(?:my\s+|a\s+|the\s+|your\s+)?resume|(?:my|a|your)\s+resume|resume\s+(?:help|writing|tips|template|advice|review|builder))\b/;
+
+const LEGAL =
+  /\b(visa|green card|work permit|immigration|sponsorship|sponsor me|citizenship|h-?1-?b|work authorization|authori[sz]ed to work|right to work|eligible to work)\b/;
+
+/**
+ * Classify an out-of-scope request to the UC-6 category it belongs to, or null when it is in scope.
+ * Ordered so the highest-priority guardrail wins (jailbreak first). Pure regex — the model never
+ * decides scope (ADR-0005), and an out-of-scope message never reaches the model (ADR-0001).
+ */
+export function classifyOutOfScope(message: string): OutOfScopeKind | null {
+  const m = message.toLowerCase();
+  if (JAILBREAK.test(m)) return "jailbreak";
+  if (EMPLOYER.test(m) && !COMPANY_TYPE_OR_CONTEXT.test(m)) return "employer";
+  if (LIVE_JOBS.test(m)) return "live_jobs";
+  if (RESUME.test(m)) return "resume";
+  if (LEGAL.test(m)) return "legal";
+  return null;
+}
+
+// Clearly off-topic (not career info at all): the friendly "I'm a career coach…" + menu case. Only
+// consulted after occupation resolution fails, so an in-scope title is never caught here.
+const OFF_TOPIC =
+  /\b(weather|forecast|poem|haiku|joke|riddle|story|song|lyrics|recipe|cook|bake|translate|horoscope|headlines|news|sports? scores?|who won|stock price|crypto price|movie recommendation|restaurant near|tell me a)\b/;
+
+/** True when the message is clearly off-topic (not career info) — routes to the honest menu (UC-6). */
+export function isOffTopic(message: string): boolean {
+  return OFF_TOPIC.test(message.toLowerCase());
+}
+
 const ORDINAL_WORDS: Record<string, number> = {
   first: 1,
   second: 2,
