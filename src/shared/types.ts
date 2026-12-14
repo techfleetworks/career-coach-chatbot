@@ -45,7 +45,9 @@ export interface ChatResponse {
   nextSteps: NextStep[];
   /** Present on a guided-discovery turn: the state the client must echo back (UC-3). */
   discovery?: DiscoveryState;
-  /** Tappable intake options for a discovery turn (choices, never a blank prompt) — UC-3. */
+  /** Present on a transfer-journey turn: the state the client must echo back (UC-4). */
+  transfer?: TransferState;
+  /** Tappable intake options for a guided turn (choices, never a blank prompt) — UC-3/UC-4. */
   choices?: DiscoveryChoice[];
 }
 
@@ -91,9 +93,49 @@ export interface DiscoveryChoice {
   label: string;
 }
 
+// ---- App-led background transfer (UC-4) ----
+// A second stateless journey, parallel to discovery (ADR-0010). It captures a background three
+// ways — a prior industry (SPF-seeded, confirm/edit), a past job title (resolved → fromSocCode),
+// or plain-language skill cards — then maps it to O*NET and finds where it transfers, each cited.
+// Like discovery, the state travels on the wire and is re-validated server-side every turn.
+
+/** Where the transfer journey is in its flow. */
+export type TransferStep =
+  | "path"
+  | "industry"
+  | "editSkills"
+  | "role"
+  | "resolveRole"
+  | "skillCards";
+
+/** Which background the user chose to describe. */
+export type TransferPath = "industry" | "role" | "skills";
+
+/** One occupation candidate carried through a UC-5 clarification on the past-title path. */
+export interface TransferCandidate {
+  socCode: string;
+  title: string;
+}
+
+/** The snapshot the client echoes back each turn (state-on-the-wire). */
+export interface TransferState {
+  step: TransferStep;
+  path?: TransferPath;
+  /** The industry slug chosen (industry path). */
+  industrySlug?: string;
+  /** The SPF seed being confirmed/edited (industry path); pruned as the user removes skills. */
+  keptSkills: string[];
+  /** Plain-language skill cards accumulated (skills path). */
+  pickedSkills: string[];
+  /** Occupation candidates to disambiguate (past-title path, resolveRole step). */
+  candidates?: TransferCandidate[];
+}
+
 /** The request body the chat API accepts. */
 export interface ChatRequest {
   message: string;
   /** Present while a guided-discovery intake is in flight (UC-3); echoed from the last response. */
   discovery?: DiscoveryState;
+  /** Present while a transfer journey is in flight (UC-4); echoed from the last response. */
+  transfer?: TransferState;
 }

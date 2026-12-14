@@ -1,5 +1,5 @@
 import "server-only";
-import type { ChatResponse, Citation, NextStep, AnswerSection, DiscoveryState } from "@/shared/types";
+import type { ChatResponse, Citation, NextStep, AnswerSection, DiscoveryState, TransferState } from "@/shared/types";
 import { getRetrieval } from "@/server/retrieval";
 import type { GroundedRecord, OccupationRef, OccupationDetail } from "@/server/retrieval/contract";
 import { assembleContextOrRefuse } from "@/server/retrieval/grounding";
@@ -11,9 +11,11 @@ import {
   detectLicensingQuestion,
   detectEducationCeiling,
   isDiscoveryStart,
+  isTransferStart,
   JOB_ZONE_EDUCATION,
 } from "@/server/service/intent";
 import { startDiscovery, advanceDiscovery } from "@/server/service/discovery";
+import { startTransfer, advanceTransfer } from "@/server/service/transfer";
 
 // Service layer (board C). Orchestrates one closed-RAG turn: resolve → retrieve detail +
 // wage → ground-or-refuse → (optionally) phrase with the model. Never answers from model
@@ -92,7 +94,11 @@ function nextStepsFor(): NextStep[] {
 }
 
 /** Handle one user turn. Returns a structured, cited, closed-RAG response. */
-export async function handleTurn(rawMessage: string, discovery?: DiscoveryState): Promise<ChatResponse> {
+export async function handleTurn(
+  rawMessage: string,
+  discovery?: DiscoveryState,
+  transfer?: TransferState,
+): Promise<ChatResponse> {
   const message = rawMessage.trim();
   const retrieval = getRetrieval();
 
@@ -103,9 +109,13 @@ export async function handleTurn(rawMessage: string, discovery?: DiscoveryState)
     );
   }
 
-  // UC-3 app-led discovery: a guided intake whose state travels on the wire. Routed before
-  // occupation resolution, since discovery asks about the person, not a job title (ADR-0009).
+  // Guided journeys whose state travels on the wire (ADR-0009/0010). Routed before occupation
+  // resolution: they ask about the person/background, not a job title. An in-flight journey
+  // (state echoed back) continues; otherwise a start phrase opens one. Transfer's past-title step
+  // feeds a typed title through advanceTransfer, so the transfer state check must come first.
+  if (transfer) return advanceTransfer(transfer, message);
   if (discovery) return advanceDiscovery(discovery, message);
+  if (isTransferStart(message)) return startTransfer();
   if (isDiscoveryStart(message)) return startDiscovery();
 
   const resolved = await retrieval.resolveOccupation(occupationPhrase(message));

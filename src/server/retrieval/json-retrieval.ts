@@ -13,6 +13,8 @@ import type {
   Background,
   TransferMatch,
   MatchResult,
+  IndustryRef,
+  IndustrySeed,
 } from "./contract";
 import type { GraphData, OnetRecord, OewsRecord } from "./load";
 
@@ -357,6 +359,44 @@ export class JsonRetrieval implements RetrievalTools {
     }));
     if (leaders > TOO_MANY_LEADERS) return { kind: "too_many", matches, total: scored.length };
     return { kind: "ok", matches };
+  }
+
+  // UC-4 industry path: the SPF industries a user can pick, in SPF display order.
+  listIndustries(): IndustryRef[] {
+    return this.data.industries.map((i) => ({ slug: i.slug, name: i.name }));
+  }
+
+  // UC-4 industry path: the SPF transferable-skill seed for one industry, SPF-cited (UC-7). The
+  // skills are SPF vocabulary that the user confirms/edits; mapToBackground translates the kept set.
+  getIndustrySeed(slug: string): IndustrySeed | null {
+    const entry = this.data.industryBySlug.get(slug);
+    if (!entry) return null;
+    return {
+      industry: { slug: entry.slug, name: entry.name },
+      skills: [...entry.skills],
+      citation: { source: "SPF", label: "Tech Fleet SPF" },
+    };
+  }
+
+  // Translate SPF/plain-language skill phrases to an O*NET Background via the committed crosswalk
+  // (ADR-0010). Deterministic translation, never a grounded fact: an unmapped phrase is dropped,
+  // so an all-unmapped input returns an empty background and findTransferable then zeroes honestly.
+  mapToBackground(phrases: string[]): Background {
+    const skills = new Set<string>();
+    const abilities = new Set<string>();
+    const knowledge = new Set<string>();
+    for (const phrase of phrases) {
+      const entry = this.data.crosswalk.get(phrase.toLowerCase().trim());
+      if (!entry) continue;
+      for (const s of entry.skills ?? []) skills.add(s);
+      for (const a of entry.abilities ?? []) abilities.add(a);
+      for (const k of entry.knowledge ?? []) knowledge.add(k);
+    }
+    const bg: Background = {};
+    if (skills.size) bg.skills = [...skills];
+    if (abilities.size) bg.abilities = [...abilities];
+    if (knowledge.size) bg.knowledge = [...knowledge];
+    return bg;
   }
 
   private toProfileMatch(rec: OnetRecord, matched: string[]): ProfileMatch {
