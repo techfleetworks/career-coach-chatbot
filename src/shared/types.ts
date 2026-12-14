@@ -57,6 +57,26 @@ export interface ChatResponse {
    * so the free-text answer continues the journey instead of starting a fresh query (UC-4/UC-9).
    */
   acceptsText?: boolean;
+  /**
+   * Present when the app just showed a shortlist (one-title-many / did-you-mean): the candidates,
+   * carried so a positional follow-up ("the second one") resolves against them without re-asking
+   * (UC-5). The client echoes it back; the server re-validates it, so an edited copy only changes
+   * the user's own result.
+   */
+  clarify?: ClarifyState;
+}
+
+// ---- Guided clarification context (UC-5) ----
+
+/** One client-safe shortlist candidate, carried for a UC-5 positional follow-up. */
+export interface ShortlistItem {
+  title: string;
+  onetSocCode: string;
+}
+
+/** The shortlist the app just showed, carried on the wire so "the second one" resolves (UC-5). */
+export interface ClarifyState {
+  shortlist: ShortlistItem[];
 }
 
 // ---- App-led discovery (UC-3) ----
@@ -185,4 +205,6 @@ export interface ChatRequest {
   transfer?: TransferState;
   /** Present while a plan journey is in flight (UC-9); echoed from the last response. */
   plan?: PlanState;
+  /** Present after a shortlist, so a positional follow-up ("the second one") resolves (UC-5). */
+  clarify?: ClarifyState;
 }
