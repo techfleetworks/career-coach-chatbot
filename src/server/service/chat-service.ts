@@ -1,5 +1,5 @@
 import "server-only";
-import type { ChatResponse, Citation, NextStep, AnswerSection } from "@/shared/types";
+import type { ChatResponse, Citation, NextStep, AnswerSection, DiscoveryState } from "@/shared/types";
 import { getRetrieval } from "@/server/retrieval";
 import type { GroundedRecord, OccupationRef, OccupationDetail } from "@/server/retrieval/contract";
 import { assembleContextOrRefuse } from "@/server/retrieval/grounding";
@@ -10,8 +10,10 @@ import {
   occupationPhrase,
   detectLicensingQuestion,
   detectEducationCeiling,
+  isDiscoveryStart,
   JOB_ZONE_EDUCATION,
 } from "@/server/service/intent";
+import { startDiscovery, advanceDiscovery } from "@/server/service/discovery";
 
 // Service layer (board C). Orchestrates one closed-RAG turn: resolve → retrieve detail +
 // wage → ground-or-refuse → (optionally) phrase with the model. Never answers from model
@@ -90,7 +92,7 @@ function nextStepsFor(): NextStep[] {
 }
 
 /** Handle one user turn. Returns a structured, cited, closed-RAG response. */
-export async function handleTurn(rawMessage: string): Promise<ChatResponse> {
+export async function handleTurn(rawMessage: string, discovery?: DiscoveryState): Promise<ChatResponse> {
   const message = rawMessage.trim();
   const retrieval = getRetrieval();
 
@@ -100,6 +102,11 @@ export async function handleTurn(rawMessage: string): Promise<ChatResponse> {
       "Once the O*NET data is available I can explore careers, what it takes, pay, and plans — all cited.",
     );
   }
+
+  // UC-3 app-led discovery: a guided intake whose state travels on the wire. Routed before
+  // occupation resolution, since discovery asks about the person, not a job title (ADR-0009).
+  if (discovery) return advanceDiscovery(discovery, message);
+  if (isDiscoveryStart(message)) return startDiscovery();
 
   const resolved = await retrieval.resolveOccupation(occupationPhrase(message));
 

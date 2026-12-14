@@ -49,6 +49,19 @@ export function classifyIntent(message: string): Intent {
   return "explore";
 }
 
+// Signals that the user wants the app to lead a discovery intake about the PERSON, not a specific
+// occupation (UC-3). "start over" re-enters the intake from a finished shortlist's chip. Matched by
+// word boundary so none mis-fires inside an occupation question.
+// "right for me"/"suits me" are deliberately NOT here: "Is a registered nurse right for me?"
+// names an occupation and must resolve to it, not launch a generic interview.
+const DISCOVERY_START =
+  /\b(careers that fit|find (me )?a fit|find careers that fit|help me (find|figure)|figure out what|don'?t know what|not sure what|where do i (start|begin)|start over)\b/;
+
+/** True when the message asks the app to lead the UC-3 app-led discovery intake. */
+export function isDiscoveryStart(message: string): boolean {
+  return DISCOVERY_START.test(message.toLowerCase());
+}
+
 /**
  * Reduce a natural-language question to the occupation phrase the resolver should match, so an
  * embedded title ("what does it take to become a registered nurse") resolves like the bare title.

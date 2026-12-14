@@ -15,7 +15,7 @@ import {
   CircularProgress,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import type { ChatResponse, NextStep } from "@/shared/types";
+import type { ChatResponse, NextStep, DiscoveryState } from "@/shared/types";
 import { Citations } from "@/app/components/Citations";
 
 interface Turn {
@@ -27,7 +27,7 @@ interface Turn {
 const OPENING_MENU: NextStep[] = [
   { action: "What does a registered nurse do?", label: "Explore a career" },
   { action: "What does it take to become a data scientist?", label: "What it takes" },
-  { action: "What careers fit someone who likes helping people?", label: "Find a fit for me" },
+  { action: "Find careers that fit me", label: "Find a fit for me" },
   { action: "How much does a software developer make?", label: "Typical pay" },
 ];
 
@@ -59,17 +59,17 @@ export default function Home() {
   const [input, setInput] = React.useState("");
   const [loading, setLoading] = React.useState(false);
 
-  async function send(message: string) {
+  async function send(message: string, opts?: { discovery?: DiscoveryState; display?: string }) {
     const text = message.trim();
     if (!text || loading) return;
     setInput("");
-    setTurns((t) => [...t, { role: "user", text }]);
+    setTurns((t) => [...t, { role: "user", text: opts?.display ?? text }]);
     setLoading(true);
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text }),
+        body: JSON.stringify({ message: text, discovery: opts?.discovery }),
       });
       const data = (await res.json()) as ChatResponse | { error: string };
       if ("error" in data) {
@@ -108,8 +108,10 @@ export default function Home() {
     }
   }
 
-  const latestNextSteps =
-    turns.length > 0 ? turns[turns.length - 1]?.response?.nextSteps ?? [] : [];
+  const latest = turns.length > 0 ? turns[turns.length - 1]?.response : undefined;
+  const latestChoices = latest?.choices ?? [];
+  const latestDiscovery = latest?.discovery;
+  const latestNextSteps = latest?.nextSteps ?? [];
 
   return (
     <Container maxWidth="sm" sx={{ py: 3 }}>
@@ -160,7 +162,31 @@ export default function Home() {
         )}
       </Stack>
 
-      {latestNextSteps.length > 0 && !loading && (
+      {latestChoices.length > 0 && !loading && (
+        <Stack
+          direction="row"
+          spacing={1}
+          flexWrap="wrap"
+          useFlexGap
+          sx={{ mt: 1.5 }}
+          role="group"
+          aria-label="Choose an answer"
+          aria-live="polite"
+        >
+          {latestChoices.map((c, i) => (
+            <Button
+              key={i}
+              variant="outlined"
+              size="small"
+              onClick={() => send(c.value, { discovery: latestDiscovery, display: c.label })}
+            >
+              {c.label}
+            </Button>
+          ))}
+        </Stack>
+      )}
+
+      {latestChoices.length === 0 && latestNextSteps.length > 0 && !loading && (
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1.5 }}>
           {latestNextSteps.map((s, i) => (
             <Chip
