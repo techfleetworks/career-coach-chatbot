@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-14T21:30:00Z",
+  "changeRef": "feat/uc10-work-settings",
+  "scope": [
+    "src/server/retrieval/contract.ts",
+    "src/server/retrieval/load.ts",
+    "src/server/retrieval/json-retrieval.ts",
+    "src/server/retrieval/index.ts",
+    "src/server/service/intent.ts",
+    "src/server/service/work-settings.ts",
+    "src/server/service/chat-service.ts",
+    "src/app/page.tsx",
+    "features/uc10-work-settings.feature",
+    "tests/uc10-work-settings.test.ts",
+    "docs/adr/0014-uc10-work-settings-routing.md"
+  ],
+  "reviewMethod": "fresh-context subagent (judge-arch), general-purpose on Opus",
+  "matrix": {
+    "src/app/page.tsx": { "boundary": "cleared — adds a NextStep label only, no business logic", "ownership": "n/a", "dependency": "cleared — client component, no server import added", "error-handling": "n/a" },
+    "src/server/retrieval/contract.ts": { "boundary": "cleared — interface in the layer that owns the contract; mirrors IndustrySeed", "ownership": "cleared — declares, doesn't store", "dependency": "cleared — type-only", "error-handling": "n/a" },
+    "src/server/retrieval/index.ts": { "boundary": "cleared — null-object companyTypes()→[]", "ownership": "n/a", "dependency": "cleared", "error-handling": "cleared — honest empty, degrades not throws" },
+    "src/server/retrieval/json-retrieval.ts": { "boundary": "cleared — data access in retrieval", "ownership": "cleared — reads this.data.companyTypes (single owner), spreads arrays (immutability)", "dependency": "cleared — no req/res/fetch", "error-handling": "cleared — empty data → []" },
+    "src/server/retrieval/load.ts": { "boundary": "cleared — parsing in the loader", "ownership": "cleared — one load path, no duplication, optional-chains missing fields", "dependency": "cleared", "error-handling": "cleared — catch REPORTS (console.error) + RECOVERS (companyTypes:[])" },
+    "src/server/service/chat-service.ts": { "boundary": "cleared — routing only, render delegated to workSettingsTurn", "ownership": "n/a", "dependency": "cleared — passes plain message string", "error-handling": "cleared — route is total; order verified: in-flight journeys → starts → isWorkSettingsStart → classifyOutOfScope → resolveOccupation" },
+    "src/server/service/intent.ts": { "boundary": "cleared — pure detectors", "ownership": "n/a", "dependency": "cleared — pure regex, no I/O (ADR-0005)", "error-handling": "n/a — total functions" },
+    "src/server/service/work-settings.ts": { "boundary": "cleared — render in the service, reads via getRetrieval()", "ownership": "FINDING-1 then FIXED — now threads t.citation / a.citation / first.citation instead of a local literal", "dependency": "cleared — server-only, no req/res/fetch/DOM, imports only server+shared", "error-handling": "cleared — empty-data branch returns honest refusal WITH a discovery route, citations:[]" },
+    "features/uc10-work-settings.feature": { "all": "n/a — spec artifact, 5 scenarios" },
+    "tests/uc10-work-settings.test.ts": { "all": "n/a — test artifact, 7 tests passing" }
+  },
+  "grepBattery": {
+    "rg -ni '(request|response|session|cookie|req\\.|res\\.|window|document|localStorage)' src/server/service src/server/retrieval": "10 hits, all in comments/English words; zero runtime request/response/session/DOM access",
+    "rg -n 'fetch\\(|new Response|axios\\.' src/server/service src/server/retrieval": "no matches (exit 1)",
+    "work-settings.ts imports": "server-only, @/shared/types, @/server/retrieval/contract, @/server/retrieval, @/server/service/intent — NO model/gateway/openrouter/fetch import"
+  },
+  "invariants": {
+    "closed-rag-model-never-consulted": "PASS — workSettingsTurn has no reachable callModel/phraseOrGround/gateway path; every answer cites only {source:SPF}; empty-data path cites []",
+    "no-culture-claim-D8": "PASS (the heart of the ticket) — adversarially read blufFor/deliverableStyle/compareTwo.fit against the real SPF data; every clause traces to a deliverable name or a stakeholder; the spike's forbidden forms ('startup pace', 'agency hustle', 'corporate bureaucracy') appear nowhere; value-framing is hedged ('if X matters to you') and routed to UC-3",
+    "company-types-not-employers": "PASS — no specific employer named; presentAll BLUF states 'company types — not specific employers'",
+    "deterministic-routing-adr0005": "PASS — detectors pure regex, no model",
+    "no-false-positive-hijack": "PASS — isWorkSettingsStart=false for 'how much does a consultant make', 'management consultant', 'registered nurse', 'work at Google', 'insurance agent'; consulting excluded from top-level trigger (ADR-0014 guard)",
+    "uc6-employer-regression": "PASS — employer bluf still 'not specific companies', citations:[], routes via MENU (settings + explore chips)"
+  },
+  "findings": [
+    {
+      "question": "ownership",
+      "severity": "low",
+      "file": "src/server/service/work-settings.ts",
+      "summary": "re-declared the SPF citation as a local literal instead of threading CompanyType.citation (two copies kept in implicit sync; the contract field was fetched-but-never-read); inconsistent with every sibling consumer (seed.citation, m.citation, wage.citation)",
+      "resolution": "FIXED — deleted the local SPF_CITATION; describeOne uses t.citation, compareTwo uses a.citation, presentAll uses first.citation; CompanyType.citation is now load-bearing. Re-ran tsc 0, arch PASS, vitest 104/104."
+    },
+    {
+      "question": "over-engineering",
+      "severity": "info",
+      "file": "src/server/service/work-settings.ts",
+      "summary": "compareTwo uses only the first two of 3+ named types ('agency vs in-house vs startup' drops startup)",
+      "resolution": "ACCEPTED — deterministic and within ADR-0014 ('compare two'); observation only, no change"
+    }
+  ],
+  "mechanicalGate": "npm run check:architecture -> PASS (exit 0); npx tsc --noEmit -> 0; npx vitest run -> 104/104; next build -> 0",
+  "verdict": "PASS — four-questions matrix observed clean with evidence; all six critical invariants (closed-RAG, no-culture-claim, types-not-employers, deterministic routing, no-hijack, UC-6 regression) proven held; 1 low data-ownership finding fixed"
+}

@@ -173,6 +173,64 @@ export function isOffTopic(message: string): boolean {
   return OFF_TOPIC.test(message.toLowerCase());
 }
 
+// ---- UC-10: work settings (SPF company types) — deterministic journey routing ----
+
+/** The four SPF company-type slugs, canonical display order (matches the SPF dataset / UC-10 spec). */
+export const COMPANY_TYPE_SLUGS = [
+  "in-house-company",
+  "agency",
+  "freelance-and-consulting",
+  "startup",
+] as const;
+
+// Which SPF company type(s) a message names, for describe/compare INSIDE the journey. "consulting"/
+// "consultant" is matched here (we are already in a settings frame) but is deliberately NOT a
+// top-level trigger — it collides with the Management Analysts occupation (see isWorkSettingsStart).
+const COMPANY_TYPE_MATCHERS: { slug: string; re: RegExp }[] = [
+  { slug: "in-house-company", re: /\bin-?house\b|\binternal (team|teams|role|product)\b/ },
+  { slug: "agency", re: /\bagenc(y|ies)\b/ },
+  {
+    slug: "freelance-and-consulting",
+    re: /\bfreelanc(e|ing|er|ers)\b|\bconsult(ing|ant|ants|ancy)\b|\bcontract(or|ors|ing)\b/,
+  },
+  { slug: "startup", re: /\bstart-?ups?\b/ },
+];
+
+/** The SPF company-type slugs a message names, in canonical display order (UC-10 describe/compare). */
+export function namesCompanyTypes(message: string): string[] {
+  const m = message.toLowerCase();
+  return COMPANY_TYPE_MATCHERS.filter((c) => c.re.test(m)).map((c) => c.slug);
+}
+
+// Only the type words that are safe as a TOP-LEVEL trigger (consulting excluded — see above).
+const WS_TYPE = "(agency|agencies|in-?house|start-?ups?|freelance|freelancing)";
+
+// Start the work-settings journey (UC-10): an explicit settings frame, a "<type> is like"/"<type> vs"
+// question, or "work(ing) at a <type>". Conservative on purpose so an occupation query ("consultant",
+// "insurance agent") never routes here — only an explicit work-SETTINGS intent does.
+const WORK_SETTINGS_START = new RegExp(
+  [
+    "compare work settings?",
+    "work settings?",
+    "work environments?",
+    "different (work )?settings",
+    "company types?",
+    "operating models?",
+    `what('?s| is| are)( an?)? ${WS_TYPE} (like|vs\\.?)`,
+    `what('?s| is) (it|work) like (to work |working )?(in|at|for)( an?)? ${WS_TYPE}`,
+    `work(ing)? (in|at|for)( an?)? ${WS_TYPE}`,
+    `${WS_TYPE} vs\\.?`,
+    `vs\\.?( an?)? ${WS_TYPE}`,
+    `compare( the)?( an?)? ${WS_TYPE}`,
+  ].join("|"),
+  "i",
+);
+
+/** True when the message asks about work settings / company types — starts the UC-10 journey. */
+export function isWorkSettingsStart(message: string): boolean {
+  return WORK_SETTINGS_START.test(message.toLowerCase());
+}
+
 const ORDINAL_WORDS: Record<string, number> = {
   first: 1,
   second: 2,

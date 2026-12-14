@@ -69,6 +69,14 @@ export interface IndustryEntry {
   skills: string[];
 }
 
+/** One SPF company type (operating model), with its deliverables + stakeholders (UC-10). */
+export interface CompanyTypeEntry {
+  slug: string;
+  name: string;
+  keyDeliverables: string[];
+  stakeholders: string[];
+}
+
 /** O*NET element names a skill phrase maps to, per facet (ADR-0010 crosswalk). */
 export interface CrosswalkEntry {
   skills?: string[];
@@ -84,6 +92,8 @@ export interface GraphData {
   /** SPF industries in display order (empty if SPF data is unavailable). */
   industries: IndustryEntry[];
   industryBySlug: Map<string, IndustryEntry>;
+  /** SPF company types in display order (empty if SPF data is unavailable) — UC-10. */
+  companyTypes: CompanyTypeEntry[];
   /** Lower-cased skill phrase → O*NET element names (empty if the crosswalk is unavailable). */
   crosswalk: Map<string, CrosswalkEntry>;
 }
@@ -94,6 +104,12 @@ interface SpfFramework {
     name: string;
     transferableTechnicalSkills?: string[];
     transferableInterpersonalSkills?: string[];
+  }[];
+  companyTypes?: {
+    slug: string;
+    name: string;
+    keyDeliverables?: string[];
+    stakeholders?: string[];
   }[];
 }
 
@@ -106,10 +122,12 @@ function loadSpf(): {
   industries: IndustryEntry[];
   industryBySlug: Map<string, IndustryEntry>;
   crosswalk: Map<string, CrosswalkEntry>;
+  companyTypes: CompanyTypeEntry[];
 } {
   const industryBySlug = new Map<string, IndustryEntry>();
   const crosswalk = new Map<string, CrosswalkEntry>();
   const industries: IndustryEntry[] = [];
+  const companyTypes: CompanyTypeEntry[] = [];
   try {
     const spf = readJson<SpfFramework>("spf", "spf-framework.json");
     for (const ind of spf.jobIndustries ?? []) {
@@ -124,15 +142,25 @@ function loadSpf(): {
       industryBySlug.set(ind.slug, entry);
     }
 
+    // UC-10 work-settings layer: the SPF company types (deliverables + stakeholders), display order.
+    for (const ct of spf.companyTypes ?? []) {
+      companyTypes.push({
+        slug: ct.slug,
+        name: ct.name,
+        keyDeliverables: [...(ct.keyDeliverables ?? [])],
+        stakeholders: [...(ct.stakeholders ?? [])],
+      });
+    }
+
     const cw = readJson<{ map?: Record<string, CrosswalkEntry> }>("spf", "skill-onet-crosswalk.json");
     for (const [phrase, entry] of Object.entries(cw.map ?? {})) {
       crosswalk.set(phrase.toLowerCase(), entry);
     }
   } catch (err) {
-    console.error("[retrieval] SPF/crosswalk unavailable — transfer industry/skills paths degraded:", err);
-    return { industries: [], industryBySlug: new Map(), crosswalk: new Map() };
+    console.error("[retrieval] SPF/crosswalk unavailable — transfer industry/skills + work-settings paths degraded:", err);
+    return { industries: [], industryBySlug: new Map(), crosswalk: new Map(), companyTypes: [] };
   }
-  return { industries, industryBySlug, crosswalk };
+  return { industries, industryBySlug, crosswalk, companyTypes };
 }
 
 const DATA_DIR = join(process.cwd(), "data");

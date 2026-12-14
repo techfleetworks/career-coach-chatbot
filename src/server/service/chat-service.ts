@@ -28,6 +28,7 @@ import {
   resolveOrdinal,
   classifyOutOfScope,
   isOffTopic,
+  isWorkSettingsStart,
   JOB_ZONE_EDUCATION,
   type Intent,
   type OutOfScopeKind,
@@ -35,6 +36,7 @@ import {
 import { startDiscovery, advanceDiscovery } from "@/server/service/discovery";
 import { startTransfer, advanceTransfer } from "@/server/service/transfer";
 import { startPlan, advancePlan } from "@/server/service/plan";
+import { workSettingsTurn } from "@/server/service/work-settings";
 
 // Service layer (board C). Orchestrates one closed-RAG turn: resolve → retrieve detail +
 // wage → ground-or-refuse → (optionally) phrase with the model. Never answers from model
@@ -77,7 +79,7 @@ function outOfScopeRoute(kind: OutOfScopeKind): ChatResponse {
     case "employer":
       return refusal(
         "I cover occupations, not specific companies.",
-        "I can show the occupation a role falls under and what it involves — and comparing work settings (in-house vs. agency vs. startup) is coming soon.",
+        "I can show the occupation a role falls under — and compare work settings (in-house vs. agency vs. freelance vs. startup) by what each delivers and who you work with.",
       );
     case "live_jobs":
       return refusal(
@@ -167,6 +169,11 @@ export async function handleTurn(
   if (isPlanStart(message)) return startPlan();
   if (isTransferStart(message)) return startTransfer();
   if (isDiscoveryStart(message)) return startDiscovery();
+
+  // UC-10: the work-settings journey (SPF company types). A deterministic, SPF-only answer — describe
+  // a type, compare two, or present all four. Checked before resolution and before the UC-6 guardrail
+  // so an explicit settings intent ("agency vs. in-house") is never read as a job title or an employer.
+  if (isWorkSettingsStart(message)) return workSettingsTurn(message);
 
   // UC-6: an out-of-scope request (employer, live jobs, resume, visa, jailbreak) gets a one-line
   // honest limit plus a concrete in-scope route, and NEVER reaches occupation resolution or the model

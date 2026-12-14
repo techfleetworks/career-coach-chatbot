@@ -31,6 +31,7 @@ const OPENING_MENU: NextStep[] = [
   { action: "Use my background", label: "Use my background" },
   { action: "Build a career plan", label: "Build a career plan" },
   { action: "How much does a software developer make?", label: "Typical pay" },
+  { action: "Compare work settings", label: "Compare work settings" },
 ];
 
 function AssistantMessage({ r }: { r: ChatResponse }) {
